@@ -21,9 +21,10 @@ iframe layar penuh.
 | `index.html` | Shell PWA: iframe layar penuh ke blog PINTARU + layar tunggu gradasi tema login + pendaftaran service worker. |
 | `manifest.webmanifest` | Nama, ikon, warna tema (`#5140ef`), `display: standalone` (layar penuh), `start_url` folder ini. |
 | `sw.js` | Service worker minimal: meng-cache shell + ikon (syarat prompt install Chrome). |
-| `icon-192.png` | Ikon 192x192 (gradasi login + pin + "PINTARU GIS"). |
-| `icon-512.png` | Ikon 512x512. |
-| `icon-512-maskable.png` | Ikon 512x512 maskable (elemen di zona aman 80% tengah). |
+| `icon-192.png` | Ikon 192x192 (logo resmi PINTARU di atas gradasi login). |
+| `icon-512.png` | Ikon 512x512 (logo resmi PINTARU di atas gradasi login). |
+| `icon-512-maskable.png` | Ikon 512x512 maskable (logo resmi diperkecil ke zona aman 80% tengah). |
+| `pintaru-logo.png` | Logo resmi PINTARU (acuan, tidak dipakai PWA). |
 
 ## Cara pasang (pilih satu hosting statis)
 
@@ -48,11 +49,17 @@ dan `manifest.webmanifest` terjangkau di URL yang sama dengan `index.html`.
 
 ## Perawatan
 
-- **Deployment baru PINTARU (New deployment):** shell ini **tidak perlu
-  diubah**. Iframe menunjuk ke blog lama
-  (`https://pintaru-gis-indragirihilir.blogspot.com`), dan blog itu sudah
-  diperbarui ke deployment terbaru setiap kali deploy (seperti biasa). Satu
-  tempat yang menunjuk URL `/exec` langsung hanyalah iframe blog itu sendiri.
+- **Deployment baru PINTARU (New deployment):** shell ini **harus ikut
+  diperbarui** — ganti `src` iframe di `index.html` ke URL `/exec` baru,
+  lalu unggah ulang `index.html` ke repo (dan `sw.js` bila nama cache
+  berubah). Alasannya: shell menunjuk langsung ke `/exec`, bukan lewat blog
+  — satu lapis iframe saja, karena iframe bersarang ganda (shell → blog →
+  `/exec`) terbukti gagal di sebagian browser dengan error "redirected you
+  too many times" (tes isolasi 2026-12-01 16:22 WIB: blog dibuka langsung
+  memuat login normal, PWA lewat blog gagal 2x). Bila deploy-nya New version
+  dari deployment yang sama (URL tidak berubah), tidak ada yang perlu diubah.
+- **Iframe blog lama** tetap diperbarui seperti biasa untuk alur KKPR
+  (alur itu membuka PINTARU lewat blog, bukan lewat PWA).
 - **Login Google:** tombol "Continue with Google" di dalam PWA membuka tab
   browser untuk persetujuan Google (seperti biasa), lalu pengguna kembali ke
   PWA — login selesai lewat polling seperti di browser. Login kata sandi
