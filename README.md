@@ -1,0 +1,79 @@
+# PINTARU GIS sebagai PWA Android
+
+Paket ini membuat PINTARU GIS bisa dipasang sebagai aplikasi di layar utama
+Android (ikon sendiri, dibuka layar penuh tanpa chrome browser), **tanpa
+mengubah tampilan atau fitur apa pun** — yang dibuka tetap aplikasi PINTARU
+yang sama, lewat shell ini.
+
+## Kenapa perlu shell terpisah
+
+Apps Script tidak bisa menjadi PWA sendiri: file `manifest` dan service
+worker harus disajikan dari origin yang sama dengan halaman aplikasi, dan
+`/exec` tidak bisa menyajikan file statis semacam itu (isinya pun disajikan
+dari domain `googleusercontent.com` yang berbeda). Karena itu PWA ini berupa
+**shell statis kecil** (satu folder ini) yang menampilkan PINTARU di dalam
+iframe layar penuh.
+
+## Isi paket
+
+| File | Fungsi |
+|---|---|
+| `index.html` | Shell PWA: iframe layar penuh ke blog PINTARU + layar tunggu gradasi tema login + pendaftaran service worker. |
+| `manifest.webmanifest` | Nama, ikon, warna tema (`#5140ef`), `display: standalone` (layar penuh), `start_url` folder ini. |
+| `sw.js` | Service worker minimal: meng-cache shell + ikon (syarat prompt install Chrome). |
+| `icon-192.png` | Ikon 192x192 (gradasi login + pin + "PINTARU GIS"). |
+| `icon-512.png` | Ikon 512x512. |
+| `icon-512-maskable.png` | Ikon 512x512 maskable (elemen di zona aman 80% tengah). |
+
+## Cara pasang (pilih satu hosting statis)
+
+Folder ini diunggah apa adanya ke salah satu hosting statis gratis:
+
+1. **GitHub Pages (gratis)** — buat repo, unggah folder ini, aktifkan Pages.
+   URL jadinya mis. `https://<user>.github.io/pintaru-pwa/`.
+2. **Firebase Hosting (pakai GCP PINTARU GIS yang sudah ada)** — `firebase init
+   hosting` di project `pintaru-gis`, deploy folder ini.
+3. **Netlify Drop / hosting statis lain** — seret folder ini ke dashboard.
+
+Syarat hosting: menyajikan file apa adanya lewat HTTPS (semuanya sudah HTTPS)
+dan `manifest.webmanifest` terjangkau di URL yang sama dengan `index.html`.
+
+## Cara install di HP Android
+
+1. Buka URL shell di Chrome Android.
+2. Chrome menampilkan banner/prompt **"Install aplikasi"** (atau lewat menu
+   titik tiga → "Install aplikasi" / "Tambahkan ke Layar utama").
+3. Ikon PINTARU GIS muncul di layar utama; dibuka layar penuh, tanpa address
+   bar.
+
+## Perawatan
+
+- **Deployment baru PINTARU (New deployment):** shell ini **tidak perlu
+  diubah**. Iframe menunjuk ke blog lama
+  (`https://pintaru-gis-indragirihilir.blogspot.com`), dan blog itu sudah
+  diperbarui ke deployment terbaru setiap kali deploy (seperti biasa). Satu
+  tempat yang menunjuk URL `/exec` langsung hanyalah iframe blog itu sendiri.
+- **Login Google:** tombol "Continue with Google" di dalam PWA membuka tab
+  browser untuk persetujuan Google (seperti biasa), lalu pengguna kembali ke
+  PWA — login selesai lewat polling seperti di browser. Login kata sandi
+  sepenuhnya di dalam PWA.
+- **Cold start:** muat pertama ~30 detik (Apps Script), layar tunggu shell
+  tampil selama itu.
+
+## Batasan yang jujur
+
+- **Bukan offline penuh.** Service worker hanya meng-cache shell + ikon;
+  isi aplikasi (iframe blogspot + Apps Script) lintas origin dan tidak bisa
+  di-cache — PINTARU tetap butuh internet, sama seperti sekarang.
+- **Bukan aplikasi native.** Ini PWA: ikon + layar penuh + splash, tapi
+  tetap berjalan di mesin Chrome.
+- **iPhone:** file ini juga bisa dipasang di iOS lewat Safari ("Add to Home
+  Screen"), tapi tanpa service worker/prompt install seperti di Android.
+
+## Opsi yang lebih ringan (tanpa hosting baru)
+
+Bila tidak mau hosting baru: cukup tambahkan `<link rel="manifest">` di tema
+blog lama + sajikan manifest + ikon dari CDN (mis. jsDelivr dari repo GitHub).
+Hasilnya: "Tambahkan ke Layar utama" manual dari menu Chrome, dibuka layar
+penuh. Bedanya dengan paket ini: tanpa prompt install otomatis dan tanpa
+service worker (tanpa cache shell).
