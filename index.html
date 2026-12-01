@@ -16,9 +16,15 @@
 <style>
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
   #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #fff; }
-  /* Layar pemuatan gaya video referensi (Pinterest "Splash Screen Animation in
-     Figma"): latar biru datar, logo masuk dengan animasi, lalu mengecil dan naik
-     ke atas sementara teks sambutan muncul di bawahnya. Tanpa spinner. */
+  /* Layar pemuatan = urutan video referensi (Pinterest "Splash Screen Animation
+     in Figma", diukur frame-per-frame dari video aslinya, 720x1280, 9,64 dtk):
+     - Splash: logo sendiri di tengah layar (pusat ~51% tinggi), ~60px, miring.
+     - Logo berputar + membesar ~1,6x, lalu mengecil jadi ~30px di tengah.
+     - Wordmark: "PINTARU GIS" tebal miring + logo kecil di kanannya, di tengah.
+     - Wordmark naik, lalu layar sambutan: logo kecil di atas, judul besar di
+       bawahnya, subjudul kecil. Tanpa spinner, tanpa cahaya/bayangan di logo.
+     Urutan jalan sekali (~4 dtk) lalu menahan layar sambutan sampai iframe
+     aplikasi termuat, baru memudar ke halaman login. */
   #pintaru-loading {
     position: fixed; inset: 0; z-index: 10;
     background: #5140ef;
@@ -27,33 +33,68 @@
   }
   #pintaru-loading.hilang { opacity: 0; pointer-events: none; }
   #pintaru-loading .logo {
-    position: absolute; left: 50%; top: 50%; width: 120px; height: 120px;
-    margin: -60px 0 0 -60px;
-    filter: drop-shadow(0 0 28px rgba(255,255,255,.35));
-    animation: logoMasuk .7s ease-out both, logoNaik .6s ease-in-out .9s both;
+    position: absolute; left: 50%; top: 51%; width: 60px; height: 60px;
+    margin: -30px 0 0 -30px;
+    animation: logoSeq 4s ease-in-out both;
   }
-  @keyframes logoMasuk { from { opacity: 0; transform: rotate(-8deg) scale(.8); } to { opacity: 1; transform: rotate(0deg) scale(1); } }
-  @keyframes logoNaik { from { transform: translateY(0) scale(1); } to { transform: translateY(-74px) scale(.62); } }
+  @keyframes logoSeq {
+    0%    { opacity: 0; transform: translate(0, 0) rotate(-30deg) scale(.6); }
+    12.5% { opacity: 1; transform: translate(0, 0) rotate(-30deg) scale(1); }
+    30%   { opacity: 1; transform: translate(0, 0) rotate(15deg) scale(1.6); }
+    40%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); }
+    52.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
+    62.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
+    75%   { opacity: 1; transform: translate(0, -50px) rotate(0deg) scale(.5); }
+    100%  { opacity: 1; transform: translate(0, -50px) rotate(0deg) scale(.5); }
+  }
+  #pintaru-loading .wordmark {
+    position: absolute; left: 0; right: 0; top: calc(51% - 18px);
+    padding-right: 40px;
+    font-size: 30px; font-weight: 800; font-style: italic; letter-spacing: .5px;
+    opacity: 0; animation: wordmarkSeq 4s ease-in-out both;
+  }
+  @keyframes wordmarkSeq {
+    0%    { opacity: 0; transform: translateY(0); }
+    45%   { opacity: 0; transform: translateY(0); }
+    55%   { opacity: 1; transform: translateY(0); }
+    62.5% { opacity: 1; transform: translateY(0); }
+    70%   { opacity: 1; transform: translateY(-50px); }
+    78%   { opacity: 0; transform: translateY(-50px); }
+    100%  { opacity: 0; transform: translateY(-50px); }
+  }
   #pintaru-loading .judul {
-    position: absolute; left: 0; right: 0; top: calc(50% + 8px);
-    font-size: 30px; font-weight: 800; letter-spacing: 1px;
-    opacity: 0; animation: teksMasuk .5s ease-out 1.35s both;
+    position: absolute; left: 0; right: 0; top: calc(50% + 2px);
+    font-size: 40px; font-weight: 800; font-style: italic; letter-spacing: 1px;
+    opacity: 0; animation: judulSeq 4s ease-in-out both;
+  }
+  @keyframes judulSeq {
+    0%    { opacity: 0; transform: translateY(12px); }
+    72.5% { opacity: 0; transform: translateY(12px); }
+    82.5% { opacity: 1; transform: translateY(0); }
+    100%  { opacity: 1; transform: translateY(0); }
   }
   #pintaru-loading .sub {
-    position: absolute; left: 0; right: 0; top: calc(50% + 52px);
-    font-size: 14px; font-weight: 600; color: rgba(255,255,255,.85);
-    opacity: 0; animation: teksMasuk .5s ease-out 1.6s both;
+    position: absolute; left: 0; right: 0; top: calc(50% + 58px);
+    font-size: 15px; font-weight: 600; color: rgba(255,255,255,.85);
+    opacity: 0; animation: subSeq 4s ease-in-out both;
   }
-  @keyframes teksMasuk { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes subSeq {
+    0%    { opacity: 0; transform: translateY(10px); }
+    82.5% { opacity: 0; transform: translateY(10px); }
+    90%   { opacity: 1; transform: translateY(0); }
+    100%  { opacity: 1; transform: translateY(0); }
+  }
   @media (prefers-reduced-motion: reduce) {
     #pintaru-loading .logo, #pintaru-loading .judul, #pintaru-loading .sub { animation: none; opacity: 1; }
-    #pintaru-loading .logo { transform: translateY(-74px) scale(.62); }
+    #pintaru-loading .logo { transform: translate(0, -50px) scale(.5); }
+    #pintaru-loading .wordmark { animation: none; opacity: 0; }
   }
 </style>
 </head>
 <body>
 <div id="pintaru-loading">
   <img class="logo" src="./logo.png" alt="PINTARU GIS">
+  <div class="wordmark">PINTARU GIS</div>
   <div class="judul">PINTARU GIS</div>
   <div class="sub">Selamat Datang</div>
 </div>
