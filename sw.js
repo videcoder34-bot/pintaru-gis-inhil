@@ -1,7 +1,7 @@
 /* Service worker PINTARU GIS — hanya meng-cache shell PWA (halaman + manifest + ikon).
    Isi aplikasi (iframe blogspot + Apps Script) lintas origin sehingga TIDAK bisa
    di-cache oleh worker ini; aplikasi tetap butuh internet seperti biasa. */
-var CACHE = 'pintaru-pwa-v1';
+var CACHE = 'pintaru-pwa-v2';
 var ASSETS = [
   './',
   './index.html',
