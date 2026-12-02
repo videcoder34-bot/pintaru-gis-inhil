@@ -100,10 +100,7 @@ service worker (tanpa cache shell).
   aplikasi (versi PINTARU v2.9.113bb), tersembunyi bila install tidak
   tersedia (mis. PWA sudah terpasang). Pesan dari aplikasi hanya diterima
   dari origin `*.googleusercontent.com`.
-- **Pemberitahuan update (butir 3):** bila service worker baru sudah
-  terpasang, muncul kartu "Versi baru PINTARU GIS tersedia." dengan tombol
-  "Muat ulang" / "Nanti". Shell juga memeriksa update tiap kali halaman
-  kembali terlihat.
+- **Pemberitahuan update (butir 3) — DIHAPUS 2026-12-02 atas permintaan user:** banner "Versi baru PINTARU GIS tersedia." beserta tombol "Muat ulang" / "Nanti" dihapus total dari shell (v16 sempat memperbaiki logikanya, tapi banner tetap muncul berulang di Chrome user — penyebab pasti tidak terbukti; diagnosa terakhir menunjukkan browser sudah sepenuhnya v16 namun banner tetap muncul tiap load segar). Worker baru tetap dipasang diam-diam di latar (skipWaiting saat install) dan berlaku pada pemuatan berikutnya, tanpa pemberitahuan apa pun. Shell tetap memeriksa update tiap kali halaman kembali terlihat.
 - **Splash mode gelap (butir 5):** layar pemuatan mengikuti tema gelap HP
   (`prefers-color-scheme: dark`) — latar biru `#5140ef` menjadi navy gelap
   `#0b1220`, teks + logo tetap putih.
@@ -115,3 +112,4 @@ service worker (tanpa cache shell).
   untuk beberapa baris.
 
 - 2026-12-02 ~18:35 WIB (perbaikan banner update, shell v16): "Muat ulang" kini menunggu worker baru mengambil alih (controllerchange, batas 10 detik) sebelum reload — sebelumnya reload buta saat worker masih installing membuat banner muncul lagi; "Nanti" kini diingat per siklus update (sessionStorage) sampai ada update baru; banner hilang sendiri begitu worker baru mengambil alih; sw.js melayani pesan skip-waiting dari shell.
+- 2026-12-02 ~19:1x WIB (hapus banner update, shell v17 — atas permintaan user): banner update dihapus total (div + CSS + semua JS updatefound/controllerchange/tombol "Muat ulang"/"Nanti" + listener skip-waiting di sw.js); `sw.js` CACHE naik ke `pintaru-pwa-v17` agar halaman baru tanpa banner tersaji; update worker tetap berjalan diam-diam (skipWaiting saat install, berlaku di pemuatan berikut).
