@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnosa PWA PINTARU</title>
+<style>body{font-family:system-ui,Arial,sans-serif;padding:16px;line-height:1.6}pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}button{padding:10px 18px;border:0;border-radius:999px;background:#5140ef;color:#fff;font-weight:700;margin-right:8px;cursor:pointer}</style>
+</head>
+<body>
+<h1>Diagnosa PWA PINTARU</h1>
+<p>Halaman ini HANYA membaca keadaan service worker (tidak mengubah apa pun; tombol "Periksa update" memanggil reg.update(), sama seperti yang dilakukan shell).</p>
+<pre id="out">Memuat…</pre>
+<p><button id="cek" type="button">Periksa update</button><button id="muat" type="button">Muat ulang halaman</button></p>
+<script>
+function tulis(x){document.getElementById('out').textContent=x;}
+function info(w){return w?('ada — '+w.scriptURL+' ('+w.state+')'):'tidak ada';}
+function segarkan(){
+  var baris=[];
+  baris.push('Waktu: '+new Date().toString());
+  baris.push('URL halaman: '+location.href);
+  if(!('serviceWorker' in navigator)){tulis(baris.join('\n')+'\nService worker TIDAK didukung browser ini.');return;}
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(!reg){tulis(baris.join('\n')+'\nRegistrasi: TIDAK ADA (belum pernah terdaftar).');return;}
+    baris.push('Registrasi scope: '+reg.scope);
+    baris.push('Controller (yang menguasai halaman ini): '+(navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:'tidak ada'));
+    baris.push('Active: '+info(reg.active));
+    baris.push('Waiting: '+info(reg.waiting));
+    baris.push('Installing: '+info(reg.installing));
+    return fetch('./sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var m=t.match(/pintaru-pwa-v\d+/);
+      baris.push('sw.js di server saat ini: '+(m?m[0]:'tidak ketemu'));
+      tulis(baris.join('\n'));
+    }).catch(function(e){baris.push('sw.js di server: GAGAL diambil ('+e+')');tulis(baris.join('\n'));});
+  }).catch(function(e){tulis(baris.join('\n')+'\nGagal membaca registrasi: '+e);});
+}
+document.getElementById('cek').addEventListener('click',function(){
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(reg) return reg.update();
+  }).catch(function(){}).then(function(){setTimeout(segarkan,3000);});
+});
+document.getElementById('muat').addEventListener('click',function(){location.reload();});
+segarkan();
+setTimeout(segarkan,5000);
+</script>
+</body>
+</html>
