@@ -20,9 +20,12 @@
      in Figma", diukur frame-per-frame dari video aslinya, 720x1280, 9,64 dtk):
      - Splash: logo sendiri di tengah layar (pusat ~51% tinggi), ~60px, miring.
      - Logo berputar + membesar ~1,6x, lalu mengecil jadi ~30px di tengah.
-     - Wordmark: "PINTARU GIS" tebal miring + logo kecil di kanannya, di tengah.
-     - Wordmark naik, lalu layar sambutan: logo kecil di atas, judul besar di
-       bawahnya, subjudul kecil. Tanpa spinner, tanpa cahaya/bayangan di logo.
+     - Wordmark: "PINTARU-GIS" tebal miring + logo kecil di kanannya, di tengah.
+     - Transisi (diukur 8 fps, t=7,5-7,75 dtk video): wordmark GESER KE KIRI
+       sambil memudar, judul sambutan MASUK DARI KANAN sambil muncul, logo
+       kecil pindah ke atas judul — BUKAN naik vertikal + fade.
+     - Layar sambutan: logo kecil di atas, judul besar tebal miring di bawahnya.
+       Tanpa spinner, tanpa cahaya/bayangan di logo.
      Urutan jalan sekali (~4 dtk) lalu menahan layar sambutan sampai iframe
      aplikasi termuat, baru memudar ke halaman login. */
   #pintaru-loading {
@@ -44,7 +47,7 @@
     40%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); }
     52.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
     62.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
-    75%   { opacity: 1; transform: translate(0, -50px) rotate(0deg) scale(.5); }
+    72.5% { opacity: 1; transform: translate(0, -50px) rotate(0deg) scale(.5); }
     100%  { opacity: 1; transform: translate(0, -50px) rotate(0deg) scale(.5); }
   }
   #pintaru-loading .wordmark {
@@ -54,25 +57,24 @@
     opacity: 0; animation: wordmarkSeq 4s ease-in-out both;
   }
   @keyframes wordmarkSeq {
-    0%    { opacity: 0; transform: translateY(0); }
-    45%   { opacity: 0; transform: translateY(0); }
-    55%   { opacity: 1; transform: translateY(0); }
-    62.5% { opacity: 1; transform: translateY(0); }
-    70%   { opacity: 1; transform: translateY(-50px); }
-    78%   { opacity: 0; transform: translateY(-50px); }
-    100%  { opacity: 0; transform: translateY(-50px); }
+    0%    { opacity: 0; transform: translateX(0); }
+    45%   { opacity: 0; transform: translateX(0); }
+    55%   { opacity: 1; transform: translateX(0); }
+    62.5% { opacity: 1; transform: translateX(0); }
+    72.5% { opacity: 0; transform: translateX(-40px); }
+    100%  { opacity: 0; transform: translateX(-40px); }
   }
   #pintaru-loading .judul {
-    position: absolute; left: 0; right: 0; top: calc(50% + 2px);
-    font-size: 40px; font-weight: 800; font-style: italic; letter-spacing: 1px;
+    position: absolute; left: 0; right: 0; top: calc(50% + 6px);
+    font-size: 32px; font-weight: 800; font-style: italic; letter-spacing: 1px;
     white-space: nowrap;
     opacity: 0; animation: judulSeq 4s ease-in-out both;
   }
   @keyframes judulSeq {
-    0%    { opacity: 0; transform: translateY(12px); }
-    72.5% { opacity: 0; transform: translateY(12px); }
-    82.5% { opacity: 1; transform: translateY(0); }
-    100%  { opacity: 1; transform: translateY(0); }
+    0%    { opacity: 0; transform: translateX(40px); }
+    62.5% { opacity: 0; transform: translateX(40px); }
+    72.5% { opacity: 1; transform: translateX(0); }
+    100%  { opacity: 1; transform: translateX(0); }
   }
   @media (prefers-reduced-motion: reduce) {
     #pintaru-loading .logo, #pintaru-loading .judul { animation: none; opacity: 1; }
