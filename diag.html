@@ -4,20 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diagnosa PWA PINTARU</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>body{font-family:system-ui,Arial,sans-serif;padding:16px;line-height:1.6}pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}button{padding:10px 18px;border:0;border-radius:999px;background:#5140ef;color:#fff;font-weight:700;margin-right:8px;cursor:pointer}</style>
 </head>
 <body>
 <h1>Diagnosa PWA PINTARU</h1>
-<p>Halaman ini HANYA membaca keadaan service worker dan cache (tidak mengubah apa pun; tombol "Periksa update" memanggil reg.update(), sama seperti yang dilakukan shell).</p>
+<p>Halaman ini HANYA membaca keadaan service worker dan cache (tidak mengubah apa pun; tombol "Periksa update" memanggil reg.update(), sama seperti yang dilakukan shell). Baris "Sinyal install" mencatat apakah Chrome menawarkan pemasangan (beforeinstallprompt) di halaman ini — penentu kenapa tombol Install di Pengaturan tidak muncul.</p>
 <pre id="out">Memuat…</pre>
 <p><button id="cek" type="button">Periksa update</button><button id="muat" type="button">Muat ulang halaman</button></p>
 <script>
+// Diagnosa v4: + probe beforeinstallprompt (tombol Install tidak muncul).
+var sinyalInstall = 'belum menyala';
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  sinyalInstall = 'MENYALA — ' + new Date().toString() + ' (platforms: ' + ((e.platforms || []).join(', ') || 'tidak ada') + ')';
+  segarkan();
+});
 function tulis(x){document.getElementById('out').textContent=x;}
 function info(w){return w?('ada — '+w.scriptURL+' ('+w.state+')'):'tidak ada';}
 function segarkan(){
   var baris=[];
   baris.push('Waktu: '+new Date().toString());
   baris.push('URL halaman: '+location.href);
+  baris.push('Sinyal install (beforeinstallprompt): '+sinyalInstall);
+  try { baris.push('Mode tampilan: '+(window.matchMedia('(display-mode: standalone)').matches?'standalone (APLIKASI TERPASANG)':'browser (tab biasa)')); } catch (e) { baris.push('Mode tampilan: tidak bisa dibaca'); }
   if(!('serviceWorker' in navigator)){tulis(baris.join('\n')+'\nService worker TIDAK didukung browser ini.');return;}
   navigator.serviceWorker.getRegistration().then(function(reg){
     if(!reg){tulis(baris.join('\n')+'\nRegistrasi: TIDAK ADA (belum pernah terdaftar).');return;}
@@ -50,6 +60,8 @@ function segarkan(){
       });
       return null;
     }).then(function(){
+      // Uji 10x: ambil sw.js URL persis (tanpa query) berulang — bila CDN/edge
+      // kadang menyajikan salinan lama, salah satu dari 10 ini akan v15.
       var hasil=[];
       var janji=Promise.resolve();
       for(var i=1;i<=10;i++){
