@@ -108,6 +108,7 @@ service worker (tanpa cache shell).
   (`prefers-color-scheme: dark`) — latar biru `#5140ef` menjadi navy gelap
   `#0b1220`, teks + logo tetap putih.
 - `sw.js` CACHE naik ke `pintaru-pwa-v14`.
+- **2026-12-02 ~17:40 WIB (deployment baru v113bb):** iframe shell pindah ke `/exec` deployment baru (`AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ`); `sw.js` CACHE naik ke `pintaru-pwa-v15`.
 - Catatan: `theme_color` manifest sudah `#000000` (bar hitam, 2026-12-02);
   dan iframe shell menunjuk LANGSUNG ke `/exec` (bukan lewat blog) sejak
   2026-12-01 — tabel "Isi paket" di atas masih menyebut blog/gradasi lama
