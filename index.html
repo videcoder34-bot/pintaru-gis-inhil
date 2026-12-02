@@ -110,22 +110,6 @@
     margin-top: 18px; padding: 10px 22px; border: 0; border-radius: 999px;
     background: #fff; color: #5140ef; font-size: 15px; font-weight: 700; cursor: pointer;
   }
-  /* Pemberitahuan update (butir 3): kartu kecil di bawah layar, muncul saat
-     service worker baru sudah terpasang dan menunggu. */
-  #pintaru-update {
-    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
-    display: flex; align-items: center; gap: 8px;
-    background: #111827; color: #fff; border-radius: 12px; padding: 12px 14px;
-    font-family: system-ui, Arial, sans-serif; font-size: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35);
-  }
-  #pintaru-update span { flex: 1; }
-  #pintaru-update button {
-    border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px;
-    font-weight: 700; cursor: pointer;
-  }
-  #pintaru-update-muat { background: #5140ef; color: #fff; }
-  #pintaru-update-nanti { background: transparent; color: #cbd5e1; }
 </style>
 </head>
 <body>
@@ -139,11 +123,6 @@
     <button id="pintaru-offline-coba" type="button">Coba lagi</button>
   </div>
 </div>
-<div id="pintaru-update" hidden>
-  <span>Versi baru PINTARU GIS tersedia.</span>
-  <button id="pintaru-update-muat" type="button">Muat ulang</button>
-  <button id="pintaru-update-nanti" type="button">Nanti</button>
-</div>
 <!-- Aplikasi PINTARU yang sama, dimuat LANGSUNG dari /exec (bukan lewat blog).
      Alasan (terbukti 16:22 WIB): shell -> blog -> /exec (iframe bersarang ganda)
      gagal di browser cloud dengan "redirected you too many times", sementara
@@ -156,7 +135,6 @@
   var frame = document.getElementById('pintaru-frame');
   var loading = document.getElementById('pintaru-loading');
   var offlineBox = document.getElementById('pintaru-offline');
-  var updateBox = document.getElementById('pintaru-update');
   var frameLoaded = false;
   frame.addEventListener('load', function () {
     frameLoaded = true;
@@ -220,79 +198,17 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pemberitahuan update (butir 3, 2026-12-02; diperbaiki 2026-12-02) +
-  // pendaftaran worker.
-  // AKAR MASALAH banner berulang (terbukti 2026-12-02, HP user): "Muat ulang"
-  // dulu langsung location.reload() TANPA menunggu worker baru selesai
-  // dipasang — di koneksi lambat, reload terjadi saat worker masih
-  // installing, halaman termuat lagi di bawah worker lama, updatefound
-  // menyala lagi, banner kembali. "Nanti" juga hanya menyembunyikan banner
-  // sesaat: statechange worker yang masih berjalan menampilkannya lagi.
-  // Perbaikan: (1) "Muat ulang" menunggu worker baru mengambil alih
-  // (controllerchange) baru reload, batas 10 detik; (2) "Nanti" diingat per
-  // siklus update (sessionStorage) sampai ada update baru; (3) banner
-  // hilang sendiri begitu worker baru mengambil alih. ---
-  var pintaruWorkerBaru_ = null;
-  var pintaruUpdateDitunda_ = false;
-  try { pintaruUpdateDitunda_ = sessionStorage.getItem('pintaru-update-ditunda') === '1'; } catch (e) {}
-  function pintaruUpdateTampil_(tampil) {
-    if (tampil && pintaruUpdateDitunda_) return;
-    updateBox.hidden = !tampil;
-  }
+  // --- Pendaftaran worker (banner update DIHAPUS 2026-12-02 atas permintaan
+  // user: pemberitahuan update dimatikan total — worker baru tetap dipasang
+  // diam-diam di latar dan berlaku pada pemuatan berikutnya, tanpa banner). ---
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
       function periksaUpdate() { reg.update().catch(function () { /* abaikan */ }); }
-      // Worker baru mengambil alih: banner sudah basi — sembunyikan.
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        updateBox.hidden = true;
-      });
-      reg.addEventListener('updatefound', function () {
-        // Siklus update baru: hapus penundaan dari update sebelumnya.
-        pintaruUpdateDitunda_ = false;
-        try { sessionStorage.removeItem('pintaru-update-ditunda'); } catch (e) {}
-        var baru = reg.installing;
-        if (!baru) return;
-        pintaruWorkerBaru_ = baru;
-        baru.addEventListener('statechange', function () {
-          // Worker baru terpasang dan menunggu: tawarkan muat ulang.
-          // (sw.js memanggil skipWaiting, jadi worker aktif sendiri
-          // begitu pemasangan selesai.)
-          if (baru.state === 'installed' && navigator.serviceWorker.controller) {
-            pintaruUpdateTampil_(true);
-          }
-        });
-      });
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) periksaUpdate();
       });
     }).catch(function () { /* abaikan */ });
   }
-  document.getElementById('pintaru-update-muat').addEventListener('click', function () {
-    var btn = document.getElementById('pintaru-update-muat');
-    if (btn) { btn.disabled = true; btn.textContent = 'Memuat…'; }
-    var sudah = false;
-    function muat() { if (sudah) return; sudah = true; location.reload(); }
-    // Tunggu worker baru mengambil alih dulu — JANGAN reload buta saat
-    // worker masih dipasang (itulah yang membuat banner kembali lagi).
-    var w = pintaruWorkerBaru_;
-    if (w && (w.state === 'installing' || w.state === 'installed')) {
-      navigator.serviceWorker.addEventListener('controllerchange', muat);
-      try { w.postMessage({ type: 'pintaru-lewati-menunggu' }); } catch (e) {}
-      w.addEventListener('statechange', function () {
-        if (w.state === 'installed') {
-          try { w.postMessage({ type: 'pintaru-lewati-menunggu' }); } catch (e) {}
-        }
-      });
-      setTimeout(muat, 10000); // pengaman: bila worker tak kunjung aktif
-    } else {
-      muat();
-    }
-  });
-  document.getElementById('pintaru-update-nanti').addEventListener('click', function () {
-    pintaruUpdateDitunda_ = true;
-    try { sessionStorage.setItem('pintaru-update-ditunda', '1'); } catch (e) {}
-    updateBox.hidden = true;
-  });
 </script>
 </body>
 </html>
