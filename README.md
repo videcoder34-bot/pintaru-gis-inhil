@@ -113,3 +113,5 @@ service worker (tanpa cache shell).
   dan iframe shell menunjuk LANGSUNG ke `/exec` (bukan lewat blog) sejak
   2026-12-01 — tabel "Isi paket" di atas masih menyebut blog/gradasi lama
   untuk beberapa baris.
+
+- 2026-12-02 ~18:35 WIB (perbaikan banner update, shell v16): "Muat ulang" kini menunggu worker baru mengambil alih (controllerchange, batas 10 detik) sebelum reload — sebelumnya reload buta saat worker masih installing membuat banner muncul lagi; "Nanti" kini diingat per siklus update (sessionStorage) sampai ada update baru; banner hilang sendiri begitu worker baru mengambil alih; sw.js melayani pesan skip-waiting dari shell.
