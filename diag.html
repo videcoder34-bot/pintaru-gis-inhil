@@ -44,10 +44,31 @@ function segarkan(){
         return caches.match('./index.html');
       });
     }).then(function(resp){
-      if(!resp){baris.push('index.html di cache: TIDAK ADA (worker akan ambil dari jaringan)');tulis(baris.join('\n'));return;}
-      return resp.text().then(function(t){
+      if(!resp){baris.push('index.html di cache: TIDAK ADA (worker akan ambil dari jaringan)');}
+      else return resp.text().then(function(t){
         baris.push('index.html di cache: '+t.length+' byte, controllerchange '+(t.indexOf('controllerchange')>=0?'ADA (BARU)':'TIDAK ADA (LAMA)'));
-        tulis(baris.join('\n'));
+      });
+      return null;
+    }).then(function(){
+      var hasil=[];
+      var janji=Promise.resolve();
+      for(var i=1;i<=10;i++){
+        (function(n){
+          janji=janji.then(function(){
+            return fetch('./sw.js',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+              var m=t.match(/pintaru-pwa-v\d+/);
+              hasil.push(m?m[0]:'???');
+            }).catch(function(){hasil.push('GAGAL');});
+          });
+        })(i);
+      }
+      return janji.then(function(){
+        baris.push('Uji 10x sw.js (URL persis, tanpa cache): '+hasil.join(', '));
+        return fetch('./sw.js?baru=1',{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+          var m=t.match(/pintaru-pwa-v\d+/);
+          baris.push('sw.js kontrol (URL baru ?baru=1): '+(m?m[0]:'tidak ketemu'));
+          tulis(baris.join('\n'));
+        });
       });
     }).catch(function(e){baris.push('Gagal membaca cache/index: '+e);tulis(baris.join('\n'));});
   }).catch(function(e){tulis(baris.join('\n')+'\nGagal membaca registrasi: '+e);});
