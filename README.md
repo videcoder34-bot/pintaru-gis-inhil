@@ -84,3 +84,31 @@ blog lama + sajikan manifest + ikon dari CDN (mis. jsDelivr dari repo GitHub).
 Hasilnya: "Tambahkan ke Layar utama" manual dari menu Chrome, dibuka layar
 penuh. Bedanya dengan paket ini: tanpa prompt install otomatis dan tanpa
 service worker (tanpa cache shell).
+
+## Perubahan 2026-12-02 (permintaan user: butir 1, 2, 3, 5)
+
+- **Pesan offline (butir 1):** bila HP tidak ada internet saat aplikasi
+  belum termuat, layar pemuatan menampilkan "Tidak ada koneksi internet" +
+  tombol "Coba lagi" (muat ulang halaman). Bila koneksi kembali, halaman
+  dimuat ulang otomatis.
+- **Tombol Install di Pengaturan (butir 2):** prompt install Chrome hanya
+  bisa ditangkap di halaman shell ini, bukan di dalam iframe. Shell
+  menyimpan event `beforeinstallprompt`, memberitahu aplikasi lewat
+  postMessage (`pintaru-pwa-install-tersedia`), dan memanggil `prompt()`
+  saat aplikasi meminta (`pintaru-pwa-install-minta`); hasilnya dikirim
+  balik (`pintaru-pwa-install-hasil`). Tombolnya ada di panel Pengaturan
+  aplikasi (versi PINTARU v2.9.113bb), tersembunyi bila install tidak
+  tersedia (mis. PWA sudah terpasang). Pesan dari aplikasi hanya diterima
+  dari origin `*.googleusercontent.com`.
+- **Pemberitahuan update (butir 3):** bila service worker baru sudah
+  terpasang, muncul kartu "Versi baru PINTARU GIS tersedia." dengan tombol
+  "Muat ulang" / "Nanti". Shell juga memeriksa update tiap kali halaman
+  kembali terlihat.
+- **Splash mode gelap (butir 5):** layar pemuatan mengikuti tema gelap HP
+  (`prefers-color-scheme: dark`) — latar biru `#5140ef` menjadi navy gelap
+  `#0b1220`, teks + logo tetap putih.
+- `sw.js` CACHE naik ke `pintaru-pwa-v14`.
+- Catatan: `theme_color` manifest sudah `#000000` (bar hitam, 2026-12-02);
+  dan iframe shell menunjuk LANGSUNG ke `/exec` (bukan lewat blog) sejak
+  2026-12-01 — tabel "Isi paket" di atas masih menyebut blog/gradasi lama
+  untuk beberapa baris.

@@ -91,6 +91,41 @@
     #pintaru-frame { transform: none; opacity: 1; transition: none; }
     #pintaru-loading { transition: none; }
   }
+  /* Splash mode gelap (permintaan user 2026-12-02, butir 5): layar pemuatan
+     mengikuti tema gelap HP — latar biru terang jadi navy gelap seperti mode
+     gelap aplikasi (#0b1220); teks + logo tetap putih. */
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #0b1220; }
+    #pintaru-loading { background: #0b1220; }
+    #pintaru-frame { background: #0b1220; }
+  }
+  /* Pemberitahuan offline (butir 1): tampil di tengah layar pemuatan saat
+     tidak ada internet; animasi logo disembunyikan supaya pesannya jelas. */
+  #pintaru-loading.offline .logo, #pintaru-loading.offline .wordmark,
+  #pintaru-loading.offline .judul { display: none; }
+  #pintaru-offline { position: absolute; left: 0; right: 0; top: 42%; padding: 0 24px; }
+  #pintaru-offline .offline-judul { font-size: 22px; font-weight: 800; font-style: italic; }
+  #pintaru-offline .offline-teks { margin-top: 8px; font-size: 15px; opacity: .9; }
+  #pintaru-offline button {
+    margin-top: 18px; padding: 10px 22px; border: 0; border-radius: 999px;
+    background: #fff; color: #5140ef; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  /* Pemberitahuan update (butir 3): kartu kecil di bawah layar, muncul saat
+     service worker baru sudah terpasang dan menunggu. */
+  #pintaru-update {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20;
+    display: flex; align-items: center; gap: 8px;
+    background: #111827; color: #fff; border-radius: 12px; padding: 12px 14px;
+    font-family: system-ui, Arial, sans-serif; font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  #pintaru-update span { flex: 1; }
+  #pintaru-update button {
+    border: 0; border-radius: 999px; padding: 8px 14px; font-size: 14px;
+    font-weight: 700; cursor: pointer;
+  }
+  #pintaru-update-muat { background: #5140ef; color: #fff; }
+  #pintaru-update-nanti { background: transparent; color: #cbd5e1; }
 </style>
 </head>
 <body>
@@ -98,6 +133,16 @@
   <img class="logo" src="./logo.png" alt="PINTARU GIS">
   <div class="wordmark">PINTARU-GIS</div>
   <div class="judul">SELAMAT DATANG</div>
+  <div id="pintaru-offline" hidden>
+    <div class="offline-judul">Tidak ada koneksi internet</div>
+    <div class="offline-teks">Periksa koneksi Anda, lalu coba lagi.</div>
+    <button id="pintaru-offline-coba" type="button">Coba lagi</button>
+  </div>
+</div>
+<div id="pintaru-update" hidden>
+  <span>Versi baru PINTARU GIS tersedia.</span>
+  <button id="pintaru-update-muat" type="button">Muat ulang</button>
+  <button id="pintaru-update-nanti" type="button">Nanti</button>
 </div>
 <!-- Aplikasi PINTARU yang sama, dimuat LANGSUNG dari /exec (bukan lewat blog).
      Alasan (terbukti 16:22 WIB): shell -> blog -> /exec (iframe bersarang ganda)
@@ -110,17 +155,98 @@
 <script>
   var frame = document.getElementById('pintaru-frame');
   var loading = document.getElementById('pintaru-loading');
+  var offlineBox = document.getElementById('pintaru-offline');
+  var updateBox = document.getElementById('pintaru-update');
+  var frameLoaded = false;
   frame.addEventListener('load', function () {
+    frameLoaded = true;
     setTimeout(function () {
       loading.classList.add('hilang');
       frame.classList.add('masuk');
     }, 400);
+    // Bila prompt install sudah ditangkap sebelum iframe termuat, kabari
+    // aplikasi sekarang (jembatan butir 2 — tombol Install di Pengaturan).
+    kirimInstallTersedia();
   });
   // Pengaman: bila iframe lama memuat (cold start Apps Script ~30 detik),
   // layar tunggu tetap tampil; tidak ada batas waktu paksa di sini.
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(function () { /* abaikan */ });
+  // --- Pemberitahuan offline (butir 1, 2026-12-02): bila tidak ada internet
+  // saat aplikasi belum termuat, tampilkan pesan + tombol Coba lagi; bila
+  // koneksi kembali, muat ulang halaman. ---
+  function tampilOffline(tampil) {
+    offlineBox.hidden = !tampil;
+    loading.classList.toggle('offline', tampil);
   }
+  function cekOffline() {
+    if (!frameLoaded) tampilOffline(!navigator.onLine);
+  }
+  document.getElementById('pintaru-offline-coba').addEventListener('click', function () {
+    location.reload();
+  });
+  window.addEventListener('offline', function () { cekOffline(); });
+  window.addEventListener('online', function () {
+    if (!frameLoaded && !navigator.onLine) return;
+    if (offlineBox.hidden === false) location.reload();
+  });
+  cekOffline();
+  // --- Jembatan tombol Install (butir 2, 2026-12-02): prompt install hanya
+  // bisa ditangkap di halaman shell ini (bukan di dalam iframe aplikasi).
+  // Shell menyimpan event-nya, memberitahu aplikasi lewat postMessage, dan
+  // memanggil prompt() saat aplikasi meminta. Protokol pesan:
+  //   shell -> aplikasi: {type:'pintaru-pwa-install-tersedia'}
+  //   aplikasi -> shell: {type:'pintaru-pwa-install-minta'}
+  //   shell -> aplikasi: {type:'pintaru-pwa-install-hasil', hasil:'accepted'|'dismissed'}
+  // Pesan dari aplikasi hanya diterima dari origin Apps Script
+  // (*.googleusercontent.com); pesan ke aplikasi hanya dikirim ke iframe. ---
+  var installPrompt = null;
+  function kirimInstallTersedia() {
+    if (!installPrompt) return;
+    try { frame.contentWindow.postMessage({ type: 'pintaru-pwa-install-tersedia' }, '*'); } catch (e) { /* abaikan */ }
+  }
+  function kirimInstallHasil(hasil) {
+    try { frame.contentWindow.postMessage({ type: 'pintaru-pwa-install-hasil', hasil: hasil }, '*'); } catch (e) { /* abaikan */ }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    kirimInstallTersedia();
+  });
+  window.addEventListener('message', function (e) {
+    if (!e.origin || e.origin.indexOf('googleusercontent.com') === -1) return;
+    if (!e.data || e.data.type !== 'pintaru-pwa-install-minta') return;
+    if (!installPrompt) return;
+    var p = installPrompt;
+    installPrompt = null;
+    p.prompt();
+    p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
+  });
+  // --- Pemberitahuan update (butir 3, 2026-12-02) + pendaftaran worker. ---
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      function periksaUpdate() { reg.update().catch(function () { /* abaikan */ }); }
+      reg.addEventListener('updatefound', function () {
+        var baru = reg.installing;
+        if (!baru) return;
+        baru.addEventListener('statechange', function () {
+          // Worker baru terpasang dan menunggu: tawarkan muat ulang.
+          // (sw.js memanggil skipWaiting, jadi muat ulang langsung memakai
+          // versi baru.)
+          if (baru.state === 'installed' && navigator.serviceWorker.controller) {
+            updateBox.hidden = false;
+          }
+        });
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) periksaUpdate();
+      });
+    }).catch(function () { /* abaikan */ });
+  }
+  document.getElementById('pintaru-update-muat').addEventListener('click', function () {
+    location.reload();
+  });
+  document.getElementById('pintaru-update-nanti').addEventListener('click', function () {
+    updateBox.hidden = true;
+  });
 </script>
 </body>
 </html>
