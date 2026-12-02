@@ -15,7 +15,14 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
-  #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #fff; }
+  /* Transisi splash -> login (permintaan user 2026-12-02 09:09 WIB, "Login naik
+     dari bawah"): iframe aplikasi mulai di bawah layar (translateY 100%) dan
+     tak terlihat; begitu termuat, ia NAIK ke tempatnya dalam 0,65 dtk
+     (ease-out) sementara overlay splash memudar 0,4 dtk. */
+  #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #fff;
+    transform: translateY(100%); opacity: 0;
+    transition: transform .65s cubic-bezier(.22,.61,.36,1), opacity .5s ease; }
+  #pintaru-frame.masuk { transform: translateY(0); opacity: 1; }
   /* Layar pemuatan = urutan video referensi (Pinterest "Splash Screen Animation
      in Figma", diukur frame-per-frame dari video aslinya, 720x1280, 9,64 dtk):
      - Splash: logo sendiri di tengah layar (pusat ~51% tinggi), ~60px, miring.
@@ -27,7 +34,8 @@
      - Layar sambutan: logo kecil di atas, judul besar tebal miring di bawahnya.
        Tanpa spinner, tanpa cahaya/bayangan di logo.
      Urutan jalan sekali (~4 dtk) lalu menahan layar sambutan sampai iframe
-     aplikasi termuat, baru memudar ke halaman login. */
+     aplikasi termuat, baru overlay memudar sementara halaman login naik dari
+     bawah (lihat aturan #pintaru-frame di atas). */
   #pintaru-loading {
     position: fixed; inset: 0; z-index: 10;
     background: #5140ef;
@@ -80,6 +88,8 @@
     #pintaru-loading .logo, #pintaru-loading .judul { animation: none; opacity: 1; }
     #pintaru-loading .logo { transform: translate(0, -42px) scale(.5); }
     #pintaru-loading .wordmark { animation: none; opacity: 0; }
+    #pintaru-frame { transform: none; opacity: 1; transition: none; }
+    #pintaru-loading { transition: none; }
   }
 </style>
 </head>
@@ -101,7 +111,10 @@
   var frame = document.getElementById('pintaru-frame');
   var loading = document.getElementById('pintaru-loading');
   frame.addEventListener('load', function () {
-    setTimeout(function () { loading.classList.add('hilang'); }, 400);
+    setTimeout(function () {
+      loading.classList.add('hilang');
+      frame.classList.add('masuk');
+    }, 400);
   });
   // Pengaman: bila iframe lama memuat (cold start Apps Script ~30 detik),
   // layar tunggu tetap tampil; tidak ada batas waktu paksa di sini.
