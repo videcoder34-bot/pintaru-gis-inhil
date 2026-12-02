@@ -132,6 +132,24 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
+  // Versi shell ini (v18, 2026-12-02): dipakai cek mandiri di bawah — shell
+  // membandingkan angkanya dengan versi sw.js di server.
+  var SHELL_VERSION = 'v18';
+  // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
+  // sebelum worker baru sempat mengambil alih).
+  var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
+  var sudahMuatUlangBaru_ = false;
+  if ('serviceWorker' in navigator) {
+    // Worker baru mengambil alih: muat ulang SEKALI supaya yang tampil adalah
+    // shell baru (termasuk src iframe terbaru). Tanpa reload, PWA yang sudah
+    // terpasang terus menampilkan shell lama. Guard: hanya bila halaman sudah
+    // punya controller sejak awal (bukan instal pertama) + sekali saja.
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!punyaControllerAwal || sudahMuatUlangBaru_) return;
+      sudahMuatUlangBaru_ = true;
+      location.reload();
+    });
+  }
   var frame = document.getElementById('pintaru-frame');
   var loading = document.getElementById('pintaru-loading');
   var offlineBox = document.getElementById('pintaru-offline');
@@ -198,12 +216,26 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker (banner update DIHAPUS 2026-12-02 atas permintaan
-  // user: pemberitahuan update dimatikan total — worker baru tetap dipasang
-  // diam-diam di latar dan berlaku pada pemuatan berikutnya, tanpa banner). ---
+  // --- Pendaftaran worker + cek versi mandiri (shell v18, 2026-12-02):
+  // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
+  // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
+  // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
+  // shell memeriksa sendiri sw.js di server (tanpa cache) dan hanya memanggil
+  // reg.update() bila angka versinya lebih baru dari SHELL_VERSION. Tanpa
+  // banner, tanpa tombol, tanpa aksi user (banner update tetap DIHAPUS atas
+  // permintaan user; worker baru dipasang diam-diam dan halaman dimuat ulang
+  // sekali begitu worker baru mengambil alih — lihat handler di atas). ---
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
-      function periksaUpdate() { reg.update().catch(function () { /* abaikan */ }); }
+      function periksaUpdate() {
+        fetch('./sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+          var m = t.match(/pintaru-pwa-v(\d+)/);
+          var versiServer = m ? parseInt(m[1], 10) : 0;
+          var versiSaya = parseInt(SHELL_VERSION.replace('v', ''), 10);
+          if (versiServer > versiSaya) { reg.update().catch(function () { /* abaikan */ }); }
+        }).catch(function () { /* abaikan: offline, biarkan pemeriksaan bawaan browser */ });
+      }
+      periksaUpdate();
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) periksaUpdate();
       });

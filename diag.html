@@ -56,7 +56,8 @@ function segarkan(){
     }).then(function(resp){
       if(!resp){baris.push('index.html di cache: TIDAK ADA (worker akan ambil dari jaringan)');}
       else return resp.text().then(function(t){
-        baris.push('index.html di cache: '+t.length+' byte, controllerchange '+(t.indexOf('controllerchange')>=0?'ADA (BARU)':'TIDAK ADA (LAMA)'));
+        var mv=t.match(/SHELL_VERSION\s*=\s*'v(\d+)'/);
+        baris.push('index.html di cache: '+t.length+' byte, SHELL_VERSION '+(mv?('v'+mv[1]):'tidak ketemu (sebelum v18)'));
       });
       return null;
     }).then(function(){
