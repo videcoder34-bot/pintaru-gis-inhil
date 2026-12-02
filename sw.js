@@ -1,7 +1,7 @@
 /* Service worker PINTARU GIS — hanya meng-cache shell PWA (halaman + manifest + ikon).
    Isi aplikasi (iframe blogspot + Apps Script) lintas origin sehingga TIDAK bisa
    di-cache oleh worker ini; aplikasi tetap butuh internet seperti biasa. */
-var CACHE = 'pintaru-pwa-v16';
+var CACHE = 'pintaru-pwa-v17';
 var ASSETS = [
   './',
   './index.html',
@@ -26,12 +26,6 @@ self.addEventListener('activate', function (event) {
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
-});
-
-self.addEventListener('message', function (event) {
-  // Shell meminta worker yang menunggu segera aktif (tombol "Muat ulang"
-  // di banner update — perbaikan banner berulang 2026-12-02).
-  if (event.data && event.data.type === 'pintaru-lewati-menunggu') self.skipWaiting();
 });
 
 self.addEventListener('fetch', function (event) {
