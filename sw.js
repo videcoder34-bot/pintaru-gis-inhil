@@ -1,10 +1,12 @@
 /* Service worker PINTARU GIS — hanya meng-cache shell PWA (halaman + manifest + ikon).
    Isi aplikasi (iframe blogspot + Apps Script) lintas origin sehingga TIDAK bisa
    di-cache oleh worker ini; aplikasi tetap butuh internet seperti biasa.
-   v18: navigasi memakai network-first — PWA yang terpasang selalu mencoba
+   v20: revisi splash persis video referensi (font Poppins Bold Italic +
+   animasi 3,3 dtk, logo tetap +45 derajat); CACHE naik ke v20.
+   Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v18';
+var CACHE = 'pintaru-pwa-v20';
 var ASSETS = [
   './',
   './index.html',
@@ -12,7 +14,8 @@ var ASSETS = [
   './logo.png',
   './icon-192.png',
   './icon-512.png',
-  './icon-512-maskable.png'
+  './icon-512-maskable.png',
+  './fonts/Poppins-BoldItalic.woff2'
 ];
 
 self.addEventListener('install', function (event) {

@@ -11,9 +11,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PINTARU GIS">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="./fonts/Poppins-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
+  /* Font splash (pengukuran video 2026-12-02): video referensi memakai Poppins
+     Bold Italic — terbukti dari lebar "Inkitdesigns" 177,8px (font) vs 175px
+     (video) pada 28px dan lebar tiap huruf WELCOME yang cocok. Di-host lokal
+     (bukan Google Fonts CDN) supaya offline tetap jalan; file ikut di-cache
+     sw.js (./fonts/Poppins-BoldItalic.woff2). */
+  @font-face {
+    font-family: 'Poppins';
+    font-style: italic;
+    font-weight: 700;
+    font-display: block;
+    src: url('./fonts/Poppins-BoldItalic.woff2') format('woff2');
+  }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
   /* Transisi splash -> login (permintaan user 2026-12-02 09:09 WIB, "Login naik
      dari bawah"): iframe aplikasi mulai di bawah layar (translateY 100%) dan
@@ -23,82 +36,98 @@
     transform: translateY(100%); opacity: 0;
     transition: transform .65s cubic-bezier(.22,.61,.36,1), opacity .5s ease; }
   #pintaru-frame.masuk { transform: translateY(0); opacity: 1; }
-  /* Layar pemuatan = urutan video referensi (Pinterest "Splash Screen Animation
-     in Figma", diukur frame-per-frame dari video aslinya, 720x1280, 9,64 dtk):
-     - Splash: logo sendiri di tengah layar (pusat ~51% tinggi), ~60px, miring.
-     - Logo berputar + membesar ~1,6x, lalu mengecil jadi ~30px di tengah.
-     - Wordmark: "PINTARU-GIS" tebal miring + logo kecil di kanannya, di tengah.
-     - Transisi (diukur 8 fps, t=7,5-7,75 dtk video): wordmark GESER KE KIRI
-       sambil memudar, judul sambutan MASUK DARI KANAN sambil muncul, logo
-       kecil pindah ke atas judul — BUKAN naik vertikal + fade.
-     - Layar sambutan: logo kecil di atas, judul besar tebal miring di bawahnya.
-       Tanpa spinner, tanpa cahaya/bayangan di logo.
-     Urutan jalan sekali (~4 dtk) lalu menahan layar sambutan sampai iframe
-     aplikasi termuat, baru overlay memudar sementara halaman login naik dari
-     bawah (lihat aturan #pintaru-frame di atas). */
+  /* Layar pemuatan — REVISI v20 (pengukuran video 2026-12-02, diukur
+     frame-per-frame dari /tmp/splash_ref2.mp4, 720x1280, 30fps; layar HP di
+     video 391x830 px, pusat (195.5, 415)):
+     - FONT: Poppins Bold Italic (lebar "Inkitdesigns" 177,8px vs 175px video
+       pada 28px; huruf WELCOME cocok 5/7 persis). Wordmark 28px
+       clamp(24px, 7.2vw, 34px) TANPA tracking (lebar "Inkitdesigns" hanya
+       cocok tanpa tracking; dengan tracking 0.06em celah ke logo jadi 6px,
+       bukan 15px), judul 34px clamp(28px, 8.7vw, 42px) dengan
+       letter-spacing 0.06em (WELCOME video 185px = Poppins 34px + tracking
+       ~2px); line-height 1.2 untuk keduanya.
+     - LOGO: dasar 60px, maks 90px (scale 1.5), kecil 28px (scale 0.47).
+       Mulai miring -35 derajat (PCA), berputar searah jarum jam sampai +45
+       derajat saat maks, dan TETAP +45 derajat sampai akhir (tidak kembali
+       tegak). Pusat logo saat tumbuh/mengecil di 49.5% tinggi layar.
+     - TATA LETAK AKHIR: pusat logo kecil 43.5% tinggi, pusat judul 50.0%
+       (top:50% + translateY(-50%)), jarak bawah-logo ke atas-judul 29px
+       (otomatis bila line-height 1.2). Wordmark berpusat di 50% tinggi;
+       saat tampil, logo bergeser ke kanan hingga pusatnya +31vw dari tengah
+       (tepi-kanan wordmark ke tepi-kiri logo 15px).
+     - DURASI total 3,3 dtk (logoSeq/wordmarkSeq/judulSeq), lalu menahan layar
+       sambutan sampai iframe termuat, baru overlay memudar sementara halaman
+       login naik dari bawah (lihat aturan #pintaru-frame di atas).
+       Tanpa spinner, tanpa cahaya/bayangan di logo. */
   #pintaru-loading {
     position: fixed; inset: 0; z-index: 10;
     background: #5140ef;
-    font-family: system-ui, Arial, sans-serif; color: #fff; text-align: center;
+    font-family: 'Poppins', system-ui, Arial, sans-serif; color: #fff; text-align: center;
     transition: opacity .4s ease;
   }
   #pintaru-loading.hilang { opacity: 0; pointer-events: none; }
   #pintaru-loading .logo {
-    position: absolute; left: 50%; top: 51%; width: 60px; height: 60px;
+    position: absolute; left: 50%; top: 49.5%; width: 60px; height: 60px;
     margin: -30px 0 0 -30px;
-    animation: logoSeq 4s ease-in-out both;
+    animation: logoSeq 3.3s ease-in-out both;
   }
   @keyframes logoSeq {
-    0%    { opacity: 0; transform: translate(0, 0) rotate(-30deg) scale(.6); }
-    12.5% { opacity: 1; transform: translate(0, 0) rotate(-30deg) scale(1); }
-    30%   { opacity: 1; transform: translate(0, 0) rotate(15deg) scale(1.6); }
-    40%   { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.5); }
-    52.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
-    62.5% { opacity: 1; transform: translate(100px, 0) rotate(0deg) scale(.5); }
-    72.5% { opacity: 1; transform: translate(0, -42px) rotate(0deg) scale(.5); }
-    100%  { opacity: 1; transform: translate(0, -42px) rotate(0deg) scale(.5); }
+    0%   { opacity: 0; transform: translate(0, 0) rotate(-35deg) scale(.9); }
+    4%   { opacity: 1; transform: translate(0, 0) rotate(-30deg) scale(.95); }
+    27%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
+    36%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
+    42%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(.47); }
+    52%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(.47); }
+    58%  { opacity: 1; transform: translate(31vw, 0) rotate(45deg) scale(.47); }
+    67%  { opacity: 1; transform: translate(31vw, 0) rotate(45deg) scale(.47); }
+    76%  { opacity: 1; transform: translate(0, -6vh) rotate(45deg) scale(.47); }
+    100% { opacity: 1; transform: translate(0, -6vh) rotate(45deg) scale(.47); }
   }
   #pintaru-loading .wordmark {
-    position: absolute; left: 0; right: 0; top: calc(51% - 18px);
-    padding-right: 40px;
-    font-size: 30px; font-weight: 800; font-style: italic; letter-spacing: .5px;
-    opacity: 0; animation: wordmarkSeq 4s ease-in-out both;
+    position: absolute; left: 0; right: 0; top: 50%;
+    font-size: clamp(24px, 7.2vw, 34px); font-weight: 700; font-style: italic;
+    line-height: 1.2;
+    opacity: 0; animation: wordmarkSeq 3.3s ease-in-out both;
+    transform: translateY(-50%);
   }
   @keyframes wordmarkSeq {
-    0%    { opacity: 0; transform: translateX(0); }
-    45%   { opacity: 0; transform: translateX(0); }
-    55%   { opacity: 1; transform: translateX(0); }
-    62.5% { opacity: 1; transform: translateX(0); }
-    72.5% { opacity: 0; transform: translateX(-40px); }
-    100%  { opacity: 0; transform: translateX(-40px); }
+    0%   { opacity: 0; transform: translateY(-50%) translateX(0); }
+    52%  { opacity: 0; transform: translateY(-50%) translateX(0); }
+    56%  { opacity: 1; transform: translateY(-50%) translateX(0); }
+    67%  { opacity: 1; transform: translateY(-50%) translateX(0); }
+    76%  { opacity: 0; transform: translateY(-50%) translateX(-40px); }
+    100% { opacity: 0; transform: translateY(-50%) translateX(-40px); }
   }
   #pintaru-loading .judul {
-    position: absolute; left: 0; right: 0; top: calc(50% + 2px);
-    font-size: 32px; font-weight: 800; font-style: italic; letter-spacing: 1px;
+    position: absolute; left: 0; right: 0; top: 50%;
+    font-size: clamp(28px, 8.7vw, 42px); font-weight: 700; font-style: italic;
+    letter-spacing: 0.06em; line-height: 1.2;
     white-space: nowrap;
-    opacity: 0; animation: judulSeq 4s ease-in-out both;
+    opacity: 0; animation: judulSeq 3.3s ease-in-out both;
+    transform: translateY(-50%);
   }
   @keyframes judulSeq {
-    0%    { opacity: 0; transform: translateX(40px); }
-    62.5% { opacity: 0; transform: translateX(40px); }
-    72.5% { opacity: 1; transform: translateX(0); }
-    100%  { opacity: 1; transform: translateX(0); }
+    0%   { opacity: 0; transform: translateY(-50%) translateX(40px); }
+    73%  { opacity: 0; transform: translateY(-50%) translateX(40px); }
+    76%  { opacity: 1; transform: translateY(-50%) translateX(0); }
+    100% { opacity: 1; transform: translateY(-50%) translateX(0); }
   }
   @media (prefers-reduced-motion: reduce) {
     #pintaru-loading .logo, #pintaru-loading .judul { animation: none; opacity: 1; }
-    #pintaru-loading .logo { transform: translate(0, -42px) scale(.5); }
+    #pintaru-loading .logo { transform: translate(0, -6vh) rotate(45deg) scale(.47); }
     #pintaru-loading .wordmark { animation: none; opacity: 0; }
     #pintaru-frame { transform: none; opacity: 1; transition: none; }
     #pintaru-loading { transition: none; }
   }
-  /* Splash mode gelap (permintaan user 2026-12-02, butir 5): layar pemuatan
-     mengikuti tema gelap HP — latar biru terang jadi navy gelap seperti mode
-     gelap aplikasi (#0b1220); teks + logo tetap putih. */
-  @media (prefers-color-scheme: dark) {
-    html, body { background: #0b1220; }
-    #pintaru-loading { background: #0b1220; }
-    #pintaru-frame { background: #0b1220; }
-  }
+  /* Splash mengikuti tema PINTARU (permintaan user 2026-12-02 22:19 WIB —
+     membalik keputusan 19:27 WIB "ikuti tema HP"): gelap -> navy #0b1220,
+     terang -> biru #5140ef, apa pun tema device-nya. Tema terakhir yang
+     dilaporkan aplikasi disimpan di localStorage shell ('pintaru-tema') dan
+     diterapkan lewat class pintaru-gelap di <html> sebelum paint (skrip di
+     <head>); teks + logo tetap putih. */
+  html.pintaru-gelap, html.pintaru-gelap body { background: #0b1220; }
+  html.pintaru-gelap #pintaru-loading { background: #0b1220; }
+  html.pintaru-gelap #pintaru-frame { background: #0b1220; }
   /* Pemberitahuan offline (butir 1): tampil di tengah layar pemuatan saat
      tidak ada internet; animasi logo disembunyikan supaya pesannya jelas. */
   #pintaru-loading.offline .logo, #pintaru-loading.offline .wordmark,
@@ -111,6 +140,12 @@
     background: #fff; color: #5140ef; font-size: 15px; font-weight: 700; cursor: pointer;
   }
 </style>
+<script>
+  // Tema splash (shell v19): ikuti mode gelap/terang PINTARU, bukan tema
+  // device. Terapkan class sebelum paint supaya tidak ada kedipan biru saat
+  // tema gelap; tanpa nilai tersimpan -> terang/biru (default PINTARU).
+  try { if (localStorage.getItem('pintaru-tema') === 'gelap') { document.documentElement.classList.add('pintaru-gelap'); } } catch (e) {}
+</script>
 </head>
 <body>
 <div id="pintaru-loading">
@@ -132,9 +167,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v18, 2026-12-02): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v20, 2026-12-02): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v18';
+  var SHELL_VERSION = 'v20';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -163,6 +198,9 @@
     // Bila prompt install sudah ditangkap sebelum iframe termuat, kabari
     // aplikasi sekarang (jembatan butir 2 — tombol Install di Pengaturan).
     kirimInstallTersedia();
+    // Tanya tema aplikasi saat ini (shell v19): aplikasi menjawab dengan
+    // {type:'pintaru-tema', mode:'gelap'|'terang'} bila sudah mendukungnya.
+    try { frame.contentWindow.postMessage({ type: 'pintaru-tema-tanya' }, '*'); } catch (e) { /* abaikan */ }
   });
   // Pengaman: bila iframe lama memuat (cold start Apps Script ~30 detik),
   // layar tunggu tetap tampil; tidak ada batas waktu paksa di sini.
@@ -192,6 +230,8 @@
   //   shell -> aplikasi: {type:'pintaru-pwa-install-tersedia'}
   //   aplikasi -> shell: {type:'pintaru-pwa-install-minta'}
   //   shell -> aplikasi: {type:'pintaru-pwa-install-hasil', hasil:'accepted'|'dismissed'}
+  //   shell -> aplikasi: {type:'pintaru-tema-tanya'} (shell v19)
+  //   aplikasi -> shell: {type:'pintaru-tema', mode:'gelap'|'terang'} (shell v19)
   // Pesan dari aplikasi hanya diterima dari origin Apps Script
   // (*.googleusercontent.com); pesan ke aplikasi hanya dikirim ke iframe. ---
   var installPrompt = null;
@@ -209,14 +249,24 @@
   });
   window.addEventListener('message', function (e) {
     if (!e.origin || e.origin.indexOf('googleusercontent.com') === -1) return;
-    if (!e.data || e.data.type !== 'pintaru-pwa-install-minta') return;
+    if (!e.data || !e.data.type) return;
+    // Tema aplikasi (shell v19): aplikasi melaporkan mode gelap/terang saat
+    // dimuat + saat diganti; shell menyimpan + menerapkannya ke splash
+    // (langsung, bila splash masih tampil).
+    if (e.data.type === 'pintaru-tema') {
+      var mode = e.data.mode === 'gelap' ? 'gelap' : 'terang';
+      try { localStorage.setItem('pintaru-tema', mode); } catch (err) { /* abaikan */ }
+      document.documentElement.classList.toggle('pintaru-gelap', mode === 'gelap');
+      return;
+    }
+    if (e.data.type !== 'pintaru-pwa-install-minta') return;
     if (!installPrompt) return;
     var p = installPrompt;
     installPrompt = null;
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v18, 2026-12-02):
+  // --- Pendaftaran worker + cek versi mandiri (shell v20, 2026-12-02):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
