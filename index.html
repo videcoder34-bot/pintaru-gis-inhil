@@ -220,19 +220,45 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pemberitahuan update (butir 3, 2026-12-02) + pendaftaran worker. ---
+  // --- Pemberitahuan update (butir 3, 2026-12-02; diperbaiki 2026-12-02) +
+  // pendaftaran worker.
+  // AKAR MASALAH banner berulang (terbukti 2026-12-02, HP user): "Muat ulang"
+  // dulu langsung location.reload() TANPA menunggu worker baru selesai
+  // dipasang — di koneksi lambat, reload terjadi saat worker masih
+  // installing, halaman termuat lagi di bawah worker lama, updatefound
+  // menyala lagi, banner kembali. "Nanti" juga hanya menyembunyikan banner
+  // sesaat: statechange worker yang masih berjalan menampilkannya lagi.
+  // Perbaikan: (1) "Muat ulang" menunggu worker baru mengambil alih
+  // (controllerchange) baru reload, batas 10 detik; (2) "Nanti" diingat per
+  // siklus update (sessionStorage) sampai ada update baru; (3) banner
+  // hilang sendiri begitu worker baru mengambil alih. ---
+  var pintaruWorkerBaru_ = null;
+  var pintaruUpdateDitunda_ = false;
+  try { pintaruUpdateDitunda_ = sessionStorage.getItem('pintaru-update-ditunda') === '1'; } catch (e) {}
+  function pintaruUpdateTampil_(tampil) {
+    if (tampil && pintaruUpdateDitunda_) return;
+    updateBox.hidden = !tampil;
+  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(function (reg) {
       function periksaUpdate() { reg.update().catch(function () { /* abaikan */ }); }
+      // Worker baru mengambil alih: banner sudah basi — sembunyikan.
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        updateBox.hidden = true;
+      });
       reg.addEventListener('updatefound', function () {
+        // Siklus update baru: hapus penundaan dari update sebelumnya.
+        pintaruUpdateDitunda_ = false;
+        try { sessionStorage.removeItem('pintaru-update-ditunda'); } catch (e) {}
         var baru = reg.installing;
         if (!baru) return;
+        pintaruWorkerBaru_ = baru;
         baru.addEventListener('statechange', function () {
           // Worker baru terpasang dan menunggu: tawarkan muat ulang.
-          // (sw.js memanggil skipWaiting, jadi muat ulang langsung memakai
-          // versi baru.)
+          // (sw.js memanggil skipWaiting, jadi worker aktif sendiri
+          // begitu pemasangan selesai.)
           if (baru.state === 'installed' && navigator.serviceWorker.controller) {
-            updateBox.hidden = false;
+            pintaruUpdateTampil_(true);
           }
         });
       });
@@ -242,9 +268,29 @@
     }).catch(function () { /* abaikan */ });
   }
   document.getElementById('pintaru-update-muat').addEventListener('click', function () {
-    location.reload();
+    var btn = document.getElementById('pintaru-update-muat');
+    if (btn) { btn.disabled = true; btn.textContent = 'Memuat…'; }
+    var sudah = false;
+    function muat() { if (sudah) return; sudah = true; location.reload(); }
+    // Tunggu worker baru mengambil alih dulu — JANGAN reload buta saat
+    // worker masih dipasang (itulah yang membuat banner kembali lagi).
+    var w = pintaruWorkerBaru_;
+    if (w && (w.state === 'installing' || w.state === 'installed')) {
+      navigator.serviceWorker.addEventListener('controllerchange', muat);
+      try { w.postMessage({ type: 'pintaru-lewati-menunggu' }); } catch (e) {}
+      w.addEventListener('statechange', function () {
+        if (w.state === 'installed') {
+          try { w.postMessage({ type: 'pintaru-lewati-menunggu' }); } catch (e) {}
+        }
+      });
+      setTimeout(muat, 10000); // pengaman: bila worker tak kunjung aktif
+    } else {
+      muat();
+    }
   });
   document.getElementById('pintaru-update-nanti').addEventListener('click', function () {
+    pintaruUpdateDitunda_ = true;
+    try { sessionStorage.setItem('pintaru-update-ditunda', '1'); } catch (e) {}
     updateBox.hidden = true;
   });
 </script>
