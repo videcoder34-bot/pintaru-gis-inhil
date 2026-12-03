@@ -25,10 +25,13 @@
    terukur); PC (lebar >= 768px): geser 135px tetap (font wordmark sudah
    mentok 34px sehingga lebarnya tetap 240,7px) via definisi ulang
    @keyframes logoSeq di dalam @media; CACHE naik ke v27.
+   v28: celah PC 1px -> 2px atas permintaan user 2026-12-03 ("tampilan pc
+   jadi 2px") — geser PC 135px -> 136px (120,35 + 2 + 14); celah HP
+   tetap 15px; CACHE naik ke v28.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v27';
+var CACHE = 'pintaru-pwa-v28';
 var ASSETS = [
   './',
   './index.html',
