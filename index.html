@@ -28,7 +28,7 @@
     src: url('./fonts/Poppins-BoldItalic.woff2') format('woff2');
   }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
-  /* Transisi splash -> login (REVISI v30, 2026-12-03, permintaan user: "seperti
+  /* Transisi splash -> login (REVISI v31, 2026-12-03, permintaan user: "seperti
      ini" https://pin.it/HoYIOftLK — video Wise, pin 700872760793703010,
      diukur frame-per-frame dari splash_transisi_ref.mp4, 720x720, 60fps;
      layar HP di video 268x582 px): BUKAN lagi login naik dari bawah (v18–
@@ -69,7 +69,7 @@
     50%  { width: min(26vw, 120px); border-radius: 999px 999px 0 0; animation-timing-function: cubic-bezier(.55,.06,.68,.19); }
     100% { width: 100%; border-radius: 0; }
   }
-  /* Layar pemuatan — REVISI v30 (v29 + celah PC 8px -> 4px 2026-12-03;
+  /* Layar pemuatan — REVISI v31 (v30 + celah PC = jarak vertikal 36px 2026-12-03;
      pengukuran video 2026-12-02, diukur
      frame-per-frame dari /tmp/splash_ref2.mp4, 720x1280, 30fps; layar HP di
      video 391x830 px, pusat (195.5, 415)):
@@ -98,10 +98,11 @@
        kanan wordmark "PINTARU - GIS" (v27, permintaan user: HP 15px).
        Dihitung dari lebar wordmark terukur 198,2px @28px: 99,1 + 15 + 14
        (setengah logo) = 128,1px ≈ 32.9vw pada layar 391px. PC (lebar
-       >= 768px): celah 4px — geser 138px tetap (lihat @media logoSeq di
-       bawah; dulu 8px di v29, 2px di v28, 1px di v27, 2px seragam di v26,
-       ~8px di v25, 15px di v20–v24 dengan wordmark lama yang lebih
-       sempit).
+       >= 768px): celah 36px — geser 170px tetap (lihat @media logoSeq di
+       bawah; disamakan dengan jarak vertikal terukur 36px di layar
+       1920x889; dulu 4px di v30, 8px di v29, 2px di v28, 1px di v27, 2px
+       seragam di v26, ~8px di v25, 15px di v20–v24 dengan wordmark lama
+       yang lebih sempit).
      - DURASI total 3,3 dtk (logoSeq/wordmarkSeq/judulSeq), lalu menahan layar
        sambutan sampai iframe termuat, baru PIL transisi naik+melebar (1,0 dtk,
        lihat aturan #pintaru-pill di atas) dan overlay memudar 0,3 dtk
@@ -131,12 +132,20 @@
     76%  { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
     100% { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
   }
-  /* PC (lebar >= 768px): celah logo-S 4px (REVISI v30, 2026-12-03, permintaan
-     user: "4px" — koreksi dari "pc jadi 4x" yang sempat diartikan 8px
-     (4 kali 2px) di v29).
+  /* PC (lebar >= 768px): celah logo-S 36px — DISAMAKAN dengan jarak vertikal
+     logo di atas SELAMAT DATANG (REVISI v31, 2026-12-03, permintaan user:
+     "jarak logo kekanan tulisan PINTARU - GIS itu sama dengan jarak logo
+     diatas tulisan SELAMAT DATANG, sama nilai px nya").
+     Terukur di layar user (Chrome perangkat, 1920x889, dua pemuatan,
+     posisi identik): bawah logo y 402, puncak huruf SELAMAT DATANG y 438
+     → celah vertikal TERLIHAT 36px (kotak elemen judul y 431 → 29px, tapi
+     yang disamakan adalah yang terlihat mata: 36px). Geser 170px =
+     120,35 + 36 + 14 (setengah wordmark + celah 36px + setengah logo).
+     CATATAN: celah vertikal = 6,5% tinggi viewport − konstanta, jadi bila
+     tinggi jendela user berubah jauh dari 889px, kedua celah tidak lagi
+     sama persis — geser perlu dihitung ulang dari pengukuran baru.
      Pada lebar ini font wordmark sudah mentok 34px (7.2vw >= 34px mulai
-     lebar 472px) sehingga lebar wordmark tetap 240,7px; geser 138px =
-     120,35 + 4 + 14 (setengah wordmark + celah 4px + setengah logo).
+     lebar 472px) sehingga lebar wordmark tetap 240,7px.
      Keyframes logoSeq didefinisikan ulang di dalam media query — definisi
      di dalam media query yang cocok MENGGANTIKAN definisi global dengan
      nama yang sama (hanya 58%/67% yang berbeda; stop lain disalin utuh). */
@@ -148,8 +157,8 @@
       36%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
       42%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
       52%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
-      58%  { opacity: 1; transform: translate(138px, 0.5vh) rotate(0deg) scale(.47); }
-      67%  { opacity: 1; transform: translate(138px, 0.5vh) rotate(0deg) scale(.47); }
+      58%  { opacity: 1; transform: translate(170px, 0.5vh) rotate(0deg) scale(.47); }
+      67%  { opacity: 1; transform: translate(170px, 0.5vh) rotate(0deg) scale(.47); }
       76%  { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
       100% { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
     }
@@ -239,9 +248,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v30, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v31, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v30';
+  var SHELL_VERSION = 'v31';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -271,7 +280,7 @@
   frame.addEventListener('load', function () {
     frameLoaded = true;
     setTimeout(function () {
-      // Transisi pil (shell v30): pil naik+melebar 1,0 dtk di atas splash;
+      // Transisi pil (shell v31): pil naik+melebar 1,0 dtk di atas splash;
       // begitu animasi lebar selesai, overlay memudar 0,3 dtk (crossfade)
       // memperlihatkan halaman login. Pengaman: bila animationend tidak
       // datang (mis. animasi dimatikan), overlay tetap disembunyikan.
@@ -356,7 +365,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v30, 2026-12-03):
+  // --- Pendaftaran worker + cek versi mandiri (shell v31, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu

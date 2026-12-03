@@ -34,10 +34,17 @@
    v30: celah PC 8px -> 4px — KOREKSI atas permintaan user 2026-12-03
    ("4px"): "4x" ternyata berarti 4px, bukan 4 kali; geser PC 142px ->
    138px (120,35 + 4 + 14); celah HP tetap 15px; CACHE naik ke v30.
+   v31: celah PC 4px -> 36px — DISAMAKAN dengan jarak vertikal logo di
+   atas SELAMAT DATANG atas permintaan user 2026-12-03 ("jarak logo
+   kekanan tulisan PINTARU - GIS itu sama dengan jarak logo diatas tulisan
+   SELAMAT DATANG, sama nilai px nya"). Terukur di layar user (1920x889):
+   bawah logo y 402, puncak huruf y 438 → celah vertikal terlihat 36px;
+   geser PC 138px -> 170px (120,35 + 36 + 14); celah HP tetap 15px;
+   CACHE naik ke v31.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v30';
+var CACHE = 'pintaru-pwa-v31';
 var ASSETS = [
   './',
   './index.html',
