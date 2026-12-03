@@ -15,10 +15,14 @@
    dan logo saat geser kanan kini SEJAJAR dengan wordmark (turun 0.5vh ke
    50% tinggi) dengan tepi-kiri ~8px dari huruf S — semua atas permintaan
    user 2026-12-03; CACHE naik ke v25.
+   v26: celah tepi-kiri logo ke huruf S jadi 2px saja (jarak geser 31vw ->
+   29.5vw, dihitung dari lebar wordmark terukur 198,2px @28px) atas
+   permintaan user 2026-12-03 ("ujung kirinya jadikan 2px saja");
+   CACHE naik ke v26.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v25';
+var CACHE = 'pintaru-pwa-v26';
 var ASSETS = [
   './',
   './index.html',
