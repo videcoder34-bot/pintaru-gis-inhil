@@ -245,12 +245,12 @@
      blog dibuka langsung memuat login dengan normal — satu lapis iframe saja
      yang didukung. Konsekuensi: tiap deployment BARU, src iframe ini harus
      diganti ke /exec baru + unggah ulang index.html ke repo (lihat README). -->
-<iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
+<iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbwx8N1oFKp-MSGsUZN2Xi2r6euH9pyni0EZ6Wsm8V9R_FXkDIttDJNCYak4oa9b6ul-aw/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v31, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v32, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v31';
+  var SHELL_VERSION = 'v32';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -280,7 +280,7 @@
   frame.addEventListener('load', function () {
     frameLoaded = true;
     setTimeout(function () {
-      // Transisi pil (shell v31): pil naik+melebar 1,0 dtk di atas splash;
+      // Transisi pil (shell v32): pil naik+melebar 1,0 dtk di atas splash;
       // begitu animasi lebar selesai, overlay memudar 0,3 dtk (crossfade)
       // memperlihatkan halaman login. Pengaman: bila animationend tidak
       // datang (mis. animasi dimatikan), overlay tetap disembunyikan.
@@ -365,7 +365,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v31, 2026-12-03):
+  // --- Pendaftaran worker + cek versi mandiri (shell v32, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
