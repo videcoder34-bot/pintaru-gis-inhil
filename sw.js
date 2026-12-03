@@ -1,12 +1,12 @@
 /* Service worker PINTARU GIS — hanya meng-cache shell PWA (halaman + manifest + ikon).
    Isi aplikasi (iframe blogspot + Apps Script) lintas origin sehingga TIDAK bisa
    di-cache oleh worker ini; aplikasi tetap butuh internet seperti biasa.
-   v21: logo splash kembali tegak (0 derajat) di akhir animasi, atas
-   permintaan user 2026-12-03; lainnya sama seperti v20; CACHE naik ke v21.
+   v22: logo splash kembali tegak (0 derajat) SAAT MENGECIL (42%), atas
+   permintaan user 2026-12-03; lainnya sama seperti v21; CACHE naik ke v22.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v21';
+var CACHE = 'pintaru-pwa-v22';
 var ASSETS = [
   './',
   './index.html',
