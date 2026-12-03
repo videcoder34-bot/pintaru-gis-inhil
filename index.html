@@ -28,7 +28,7 @@
     src: url('./fonts/Poppins-BoldItalic.woff2') format('woff2');
   }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
-  /* Transisi splash -> login (REVISI v26, 2026-12-03, permintaan user: "seperti
+  /* Transisi splash -> login (REVISI v27, 2026-12-03, permintaan user: "seperti
      ini" https://pin.it/HoYIOftLK — video Wise, pin 700872760793703010,
      diukur frame-per-frame dari splash_transisi_ref.mp4, 720x720, 60fps;
      layar HP di video 268x582 px): BUKAN lagi login naik dari bawah (v18–
@@ -69,7 +69,7 @@
     50%  { width: min(26vw, 120px); border-radius: 999px 999px 0 0; animation-timing-function: cubic-bezier(.55,.06,.68,.19); }
     100% { width: 100%; border-radius: 0; }
   }
-  /* Layar pemuatan — REVISI v26 (v25 + celah logo-S jadi 2px 2026-12-03;
+  /* Layar pemuatan — REVISI v27 (v26 + celah HP 15px / PC 1px 2026-12-03;
      pengukuran video 2026-12-02, diukur
      frame-per-frame dari /tmp/splash_ref2.mp4, 720x1280, 30fps; layar HP di
      video 391x830 px, pusat (195.5, 415)):
@@ -92,13 +92,15 @@
        (top:50% + translateY(-50%)), jarak bawah-logo ke atas-judul ~33px
        (otomatis bila line-height 1.2; dulu 29px saat judul masih 34px).
        Wordmark berpusat di 50% tinggi; saat tampil, logo bergeser ke kanan
-       hingga pusatnya +29.5vw dari tengah DAN turun 0.5vh sehingga pusatnya
+       hingga pusatnya +32.9vw dari tengah DAN turun 0.5vh sehingga pusatnya
        tepat SEJAJAR dengan pusat wordmark (50% tinggi) — atas permintaan
-       user 2026-12-03 — dengan tepi-kiri logo 2px dari huruf S di ujung
-       kanan wordmark "PINTARU - GIS" (v26, permintaan user: "ujung kirinya
-       jadikan 2px saja"; dulu ~8px di v25, 15px di v20–v24). Jarak geser
-       dihitung dari lebar wordmark terukur 198,2px @28px: 99,1 + 2 + 14
-       (setengah logo) = 115,1px ≈ 29.5vw pada layar 391px.
+       user 2026-12-03 — dengan tepi-kiri logo 15px dari huruf S di ujung
+       kanan wordmark "PINTARU - GIS" (v27, permintaan user: HP 15px).
+       Dihitung dari lebar wordmark terukur 198,2px @28px: 99,1 + 15 + 14
+       (setengah logo) = 128,1px ≈ 32.9vw pada layar 391px. PC (lebar
+       >= 768px): celah 1px — geser 135px tetap (lihat @media logoSeq di
+       bawah; dulu 2px seragam di v26, ~8px di v25, 15px di v20–v24 dengan
+       wordmark lama yang lebih sempit).
      - DURASI total 3,3 dtk (logoSeq/wordmarkSeq/judulSeq), lalu menahan layar
        sambutan sampai iframe termuat, baru PIL transisi naik+melebar (1,0 dtk,
        lihat aturan #pintaru-pill di atas) dan overlay memudar 0,3 dtk
@@ -123,10 +125,32 @@
     36%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
     42%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
     52%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
-    58%  { opacity: 1; transform: translate(29.5vw, 0.5vh) rotate(0deg) scale(.47); }
-    67%  { opacity: 1; transform: translate(29.5vw, 0.5vh) rotate(0deg) scale(.47); }
+    58%  { opacity: 1; transform: translate(32.9vw, 0.5vh) rotate(0deg) scale(.47); }
+    67%  { opacity: 1; transform: translate(32.9vw, 0.5vh) rotate(0deg) scale(.47); }
     76%  { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
     100% { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
+  }
+  /* PC (lebar >= 768px): celah logo-S 1px (REVISI v27, 2026-12-03, permintaan
+     user: "untuk tampilan hp biar saja 15px, untuk tampilan pc 1px").
+     Pada lebar ini font wordmark sudah mentok 34px (7.2vw >= 34px mulai
+     lebar 472px) sehingga lebar wordmark tetap 240,7px; geser 135px =
+     120,35 + 1 + 14 (setengah wordmark + celah 1px + setengah logo).
+     Keyframes logoSeq didefinisikan ulang di dalam media query — definisi
+     di dalam media query yang cocok MENGGANTIKAN definisi global dengan
+     nama yang sama (hanya 58%/67% yang berbeda; stop lain disalin utuh). */
+  @media (min-width: 768px) {
+    @keyframes logoSeq {
+      0%   { opacity: 0; transform: translate(0, 0) rotate(-35deg) scale(.9); }
+      4%   { opacity: 1; transform: translate(0, 0) rotate(-30deg) scale(.95); }
+      27%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
+      36%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(1.5); }
+      42%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
+      52%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(.47); }
+      58%  { opacity: 1; transform: translate(135px, 0.5vh) rotate(0deg) scale(.47); }
+      67%  { opacity: 1; transform: translate(135px, 0.5vh) rotate(0deg) scale(.47); }
+      76%  { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
+      100% { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
+    }
   }
   #pintaru-loading .wordmark {
     position: absolute; left: 0; right: 0; top: 50%;
@@ -213,9 +237,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v26, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v27, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v26';
+  var SHELL_VERSION = 'v27';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -245,7 +269,7 @@
   frame.addEventListener('load', function () {
     frameLoaded = true;
     setTimeout(function () {
-      // Transisi pil (shell v26): pil naik+melebar 1,0 dtk di atas splash;
+      // Transisi pil (shell v27): pil naik+melebar 1,0 dtk di atas splash;
       // begitu animasi lebar selesai, overlay memudar 0,3 dtk (crossfade)
       // memperlihatkan halaman login. Pengaman: bila animationend tidak
       // datang (mis. animasi dimatikan), overlay tetap disembunyikan.
@@ -330,7 +354,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v26, 2026-12-03):
+  // --- Pendaftaran worker + cek versi mandiri (shell v27, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
