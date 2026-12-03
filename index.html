@@ -36,7 +36,7 @@
     transform: translateY(100%); opacity: 0;
     transition: transform .65s cubic-bezier(.22,.61,.36,1), opacity .5s ease; }
   #pintaru-frame.masuk { transform: translateY(0); opacity: 1; }
-  /* Layar pemuatan — REVISI v20 (pengukuran video 2026-12-02, diukur
+  /* Layar pemuatan — REVISI v21 (v20 + logo kembali tegak 2026-12-03; pengukuran video 2026-12-02, diukur
      frame-per-frame dari /tmp/splash_ref2.mp4, 720x1280, 30fps; layar HP di
      video 391x830 px, pusat (195.5, 415)):
      - FONT: Poppins Bold Italic (lebar "Inkitdesigns" 177,8px vs 175px video
@@ -48,8 +48,9 @@
        ~2px); line-height 1.2 untuk keduanya.
      - LOGO: dasar 60px, maks 90px (scale 1.5), kecil 28px (scale 0.47).
        Mulai miring -35 derajat (PCA), berputar searah jarum jam sampai +45
-       derajat saat maks, dan TETAP +45 derajat sampai akhir (tidak kembali
-       tegak). Pusat logo saat tumbuh/mengecil di 49.5% tinggi layar.
+       derajat saat maks, lalu kembali TEGAK (0 derajat) saat transisi ke judul
+       (76%) dan tetap tegak sampai akhir — atas permintaan user 2026-12-03.
+       Pusat logo saat tumbuh/mengecil di 49.5% tinggi layar.
      - TATA LETAK AKHIR: pusat logo kecil 43.5% tinggi, pusat judul 50.0%
        (top:50% + translateY(-50%)), jarak bawah-logo ke atas-judul 29px
        (otomatis bila line-height 1.2). Wordmark berpusat di 50% tinggi;
@@ -80,8 +81,8 @@
     52%  { opacity: 1; transform: translate(0, 0) rotate(45deg) scale(.47); }
     58%  { opacity: 1; transform: translate(31vw, 0) rotate(45deg) scale(.47); }
     67%  { opacity: 1; transform: translate(31vw, 0) rotate(45deg) scale(.47); }
-    76%  { opacity: 1; transform: translate(0, -6vh) rotate(45deg) scale(.47); }
-    100% { opacity: 1; transform: translate(0, -6vh) rotate(45deg) scale(.47); }
+    76%  { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
+    100% { opacity: 1; transform: translate(0, -6vh) rotate(0deg) scale(.47); }
   }
   #pintaru-loading .wordmark {
     position: absolute; left: 0; right: 0; top: 50%;
@@ -114,7 +115,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     #pintaru-loading .logo, #pintaru-loading .judul { animation: none; opacity: 1; }
-    #pintaru-loading .logo { transform: translate(0, -6vh) rotate(45deg) scale(.47); }
+    #pintaru-loading .logo { transform: translate(0, -6vh) rotate(0deg) scale(.47); }
     #pintaru-loading .wordmark { animation: none; opacity: 0; }
     #pintaru-frame { transform: none; opacity: 1; transition: none; }
     #pintaru-loading { transition: none; }
@@ -167,9 +168,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v20, 2026-12-02): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v21, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v20';
+  var SHELL_VERSION = 'v21';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -266,7 +267,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v20, 2026-12-02):
+  // --- Pendaftaran worker + cek versi mandiri (shell v21, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
