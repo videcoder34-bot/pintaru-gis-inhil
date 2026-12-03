@@ -7,10 +7,13 @@
    0,5 dtk + crossfade 0,3 dtk) atas permintaan user 2026-12-03, meniru video
    Wise pin 700872760793703010; login tidak lagi naik dari bawah; CACHE naik
    ke v23.
+   v24: tutup gelap + lingkaran panah di atas pil DIHAPUS atas permintaan user
+   2026-12-03 (setelah tes di HP: bar hitam di atas pil + ikon panah
+   mengganggu); pil kini polos berisi gradasi saja; CACHE naik ke v24.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v23';
+var CACHE = 'pintaru-pwa-v24';
 var ASSETS = [
   './',
   './index.html',

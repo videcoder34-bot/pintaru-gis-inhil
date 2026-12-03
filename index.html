@@ -28,23 +28,25 @@
     src: url('./fonts/Poppins-BoldItalic.woff2') format('woff2');
   }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #5140ef; }
-  /* Transisi splash -> login (REVISI v23, 2026-12-03, permintaan user: "seperti
+  /* Transisi splash -> login (REVISI v24, 2026-12-03, permintaan user: "seperti
      ini" https://pin.it/HoYIOftLK — video Wise, pin 700872760793703010,
      diukur frame-per-frame dari splash_transisi_ref.mp4, 720x720, 60fps;
      layar HP di video 268x582 px): BUKAN lagi login naik dari bawah (v18–
-     v22). Begitu iframe termuat, sebuah PIL VERTIKAL naik dari tepi bawah
-     layar (lebar 26% layar, kepala membulat + lingkaran panah naik di atasnya,
-     isi gradasi login PINTARU), lalu MELEBAR ke layar penuh, baru overlay
-     memudar 0,3 dtk memperlihatkan halaman login (crossfade seperti video).
-     Iframe sendiri diam di tempat di balik overlay (tanpa transform). */
+     v22). Begitu iframe termuat, sebuah PIL VERTIKAL gradasi login PINTARU
+     naik dari tepi bawah layar (lebar 26% layar), lalu MELEBAR ke layar penuh,
+     baru overlay memudar 0,3 dtk memperlihatkan halaman login (crossfade
+     seperti video). Iframe sendiri diam di tempat di balik overlay (tanpa
+     transform). Pil polos berisi gradasi saja — tutup gelap + lingkaran panah
+     dihapus di v24 atas permintaan user (2026-12-03, setelah tes di HP). */
   #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #fff; }
   /* Pil transisi (pengukuran video): tahan 0,77 dtk (splash saja), lalu naik
      0,77–1,27 dtk (tepi atas 99% -> ~55% tinggi layar, ease-out, lebar tetap
      26%), lalu melebar 1,27–1,77 dtk (lebar 26% -> 100%, ease-in/makin cepat,
      tepi atas terus naik ke 0%), lalu crossfade 1,77–2,0 dtk. Total pil 1,0
-     dtk. Tutup gelap di atas pil (#0b1220, analogi tutup hijau-gelap video)
-     + lingkaran panah (biru PINTARU #5140ef + panah putih, analogi lingkaran
-     hijau + panah gelap video) memudar saat pil melebar (mulai 70%).
+     dtk. Pil polos berisi gradasi saja (v24: tutup gelap #0b1220 + lingkaran
+     panah biru #5140ef yang ada di v23 DIHAPUS atas permintaan user setelah
+     tes di HP — pil di video aslinya memang punya keduanya, tapi user tidak
+     mau keduanya di PINTARU).
      Gradasi pil = gradasi login PINTARU (analogi marmer pink/biru video). */
   #pintaru-pill {
     position: absolute; left: 50%; bottom: 0; z-index: 2;
@@ -67,21 +69,7 @@
     50%  { width: min(26vw, 120px); border-radius: 999px 999px 0 0; animation-timing-function: cubic-bezier(.55,.06,.68,.19); }
     100% { width: 100%; border-radius: 0; }
   }
-  #pintaru-pill .tutup {
-    position: absolute; left: 0; right: 0; top: 0; height: 28px; background: #0b1220;
-  }
-  #pintaru-pill .panah {
-    position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
-    width: min(15vw, 64px); height: min(15vw, 64px); border-radius: 50%;
-    background: #5140ef; display: flex; align-items: center; justify-content: center;
-  }
-  #pintaru-pill .panah svg { width: 55%; height: 55%; }
-  #pintaru-pill.jalan .tutup, #pintaru-pill.jalan .panah { animation: pillAtas_ 1s both; }
-  @keyframes pillAtas_ {
-    0%, 70% { opacity: 1; }
-    100%    { opacity: 0; }
-  }
-  /* Layar pemuatan — REVISI v23 (v22 + transisi pil splash->login 2026-12-03;
+  /* Layar pemuatan — REVISI v24 (v23 + pil tanpa tutup/panah 2026-12-03;
      pengukuran video 2026-12-02, diukur
      frame-per-frame dari /tmp/splash_ref2.mp4, 720x1280, 30fps; layar HP di
      video 391x830 px, pusat (195.5, 415)):
@@ -200,10 +188,7 @@
   <img class="logo" src="./logo.png" alt="PINTARU GIS">
   <div class="wordmark">PINTARU-GIS</div>
   <div class="judul">SELAMAT DATANG</div>
-  <div id="pintaru-pill" aria-hidden="true">
-    <div class="tutup"></div>
-    <div class="panah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  </div>
+  <div id="pintaru-pill" aria-hidden="true"></div>
   <div id="pintaru-offline" hidden>
     <div class="offline-judul">Tidak ada koneksi internet</div>
     <div class="offline-teks">Periksa koneksi Anda, lalu coba lagi.</div>
@@ -219,9 +204,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbxAo521uIdFqybl0YljgiHJy0CNtWqpXFKHBTbDoZJAKjBzYbj_WJQJeAgWtsauX1UqjQ/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v23, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v24, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v23';
+  var SHELL_VERSION = 'v24';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -251,7 +236,7 @@
   frame.addEventListener('load', function () {
     frameLoaded = true;
     setTimeout(function () {
-      // Transisi pil (shell v23): pil naik+melebar 1,0 dtk di atas splash;
+      // Transisi pil (shell v24): pil naik+melebar 1,0 dtk di atas splash;
       // begitu animasi lebar selesai, overlay memudar 0,3 dtk (crossfade)
       // memperlihatkan halaman login. Pengaman: bila animationend tidak
       // datang (mis. animasi dimatikan), overlay tetap disembunyikan.
@@ -336,7 +321,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v23, 2026-12-03):
+  // --- Pendaftaran worker + cek versi mandiri (shell v24, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
