@@ -28,10 +28,13 @@
    v28: celah PC 1px -> 2px atas permintaan user 2026-12-03 ("tampilan pc
    jadi 2px") — geser PC 135px -> 136px (120,35 + 2 + 14); celah HP
    tetap 15px; CACHE naik ke v28.
+   v29: celah PC 2px -> 8px atas permintaan user 2026-12-03 ("pc jadi 4x")
+   — diartikan 4 kali celah PC saat itu (2px) = 8px; geser PC 136px ->
+   142px (120,35 + 8 + 14); celah HP tetap 15px; CACHE naik ke v29.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v28';
+var CACHE = 'pintaru-pwa-v29';
 var ASSETS = [
   './',
   './index.html',
