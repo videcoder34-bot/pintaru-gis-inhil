@@ -10,10 +10,15 @@
    v24: tutup gelap + lingkaran panah di atas pil DIHAPUS atas permintaan user
    2026-12-03 (setelah tes di HP: bar hitam di atas pil + ikon panah
    mengganggu); pil kini polos berisi gradasi saja; CACHE naik ke v24.
+   v25: judul SELAMAT DATANG disamakan ukurannya dengan wordmark (28px),
+   wordmark "PINTARU-GIS" -> "PINTARU - GIS" (spasi di sekitar strip),
+   dan logo saat geser kanan kini SEJAJAR dengan wordmark (turun 0.5vh ke
+   50% tinggi) dengan tepi-kiri ~8px dari huruf S — semua atas permintaan
+   user 2026-12-03; CACHE naik ke v25.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v24';
+var CACHE = 'pintaru-pwa-v25';
 var ASSETS = [
   './',
   './index.html',
