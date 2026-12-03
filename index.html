@@ -204,9 +204,15 @@
      terang -> biru #5140ef, apa pun tema device-nya. Tema terakhir yang
      dilaporkan aplikasi disimpan di localStorage shell ('pintaru-tema') dan
      diterapkan lewat class pintaru-gelap di <html> sebelum paint (skrip di
-     <head>); teks + logo tetap putih. */
+     <head>); teks mode gelap biru PINTARU #5140ef (v33), logo tetap seperti semula. */
   html.pintaru-gelap, html.pintaru-gelap body { background: #0b1220; }
   html.pintaru-gelap #pintaru-loading { background: #0b1220; }
+  /* Teks splash mode gelap biru PINTARU #5140ef (permintaan user 2026-12-03 —
+     "saat mode gelap, warna teksnya ... biru PINTARU"); hanya wordmark +
+     judul. Logo (gambar) dan pesan offline tidak berubah. Kontras terukur
+     #5140ef di #0b1220 = 2,97:1 (teks besar tebal; putih sebelumnya 18,72:1). */
+  html.pintaru-gelap #pintaru-loading .wordmark,
+  html.pintaru-gelap #pintaru-loading .judul { color: #5140ef; }
   html.pintaru-gelap #pintaru-frame { background: #0b1220; }
   /* Pemberitahuan offline (butir 1): tampil di tengah layar pemuatan saat
      tidak ada internet; animasi logo disembunyikan supaya pesannya jelas. */
@@ -248,9 +254,9 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbwx8N1oFKp-MSGsUZN2Xi2r6euH9pyni0EZ6Wsm8V9R_FXkDIttDJNCYak4oa9b6ul-aw/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v32, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v33, 2026-12-03): dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v32';
+  var SHELL_VERSION = 'v33';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -280,7 +286,7 @@
   frame.addEventListener('load', function () {
     frameLoaded = true;
     setTimeout(function () {
-      // Transisi pil (shell v32): pil naik+melebar 1,0 dtk di atas splash;
+      // Transisi pil (shell v33): pil naik+melebar 1,0 dtk di atas splash;
       // begitu animasi lebar selesai, overlay memudar 0,3 dtk (crossfade)
       // memperlihatkan halaman login. Pengaman: bila animationend tidak
       // datang (mis. animasi dimatikan), overlay tetap disembunyikan.
@@ -365,7 +371,7 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
-  // --- Pendaftaran worker + cek versi mandiri (shell v32, 2026-12-03):
+  // --- Pendaftaran worker + cek versi mandiri (shell v33, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup
   // total, dan pemeriksaan bawaan browser bisa tertahan cache. Karena itu
