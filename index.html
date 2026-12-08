@@ -251,12 +251,12 @@
      blog dibuka langsung memuat login dengan normal — satu lapis iframe saja
      yang didukung. Konsekuensi: tiap deployment BARU, src iframe ini harus
      diganti ke /exec baru + unggah ulang index.html ke repo (lihat README). -->
-<iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbwx8N1oFKp-MSGsUZN2Xi2r6euH9pyni0EZ6Wsm8V9R_FXkDIttDJNCYak4oa9b6ul-aw/exec"
+<iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
 <script>
-  // Versi shell ini (v33, 2026-12-03): dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v34, 2026-12-09): iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v33';
+  var SHELL_VERSION = 'v34';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);

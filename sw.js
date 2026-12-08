@@ -44,7 +44,7 @@
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
    offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v33';
+var CACHE = 'pintaru-pwa-v34';
 var ASSETS = [
   './',
   './index.html',
