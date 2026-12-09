@@ -38,7 +38,7 @@
      seperti video). Iframe sendiri diam di tempat di balik overlay (tanpa
      transform). Pil polos berisi gradasi saja — tutup gelap + lingkaran panah
      dihapus di v24 atas permintaan user (2026-12-03, setelah tes di HP). */
-  #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #fff; }
+  #pintaru-frame { border: 0; width: 100%; height: 100%; height: 100dvh; display: block; background: #5140ef; }
   /* Pil transisi (pengukuran video): tahan 0,77 dtk (splash saja), lalu naik
      0,77–1,27 dtk (tepi atas 99% -> ~55% tinggi layar, ease-out, lebar tetap
      26%), lalu melebar 1,27–1,77 dtk (lebar 26% -> 100%, ease-in/makin cepat,
@@ -258,7 +258,7 @@
   // (web-share di top-level shell) + accept share_target octet-stream.
   // v35: share target + file handler + allow web-share. v34: iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v36';
+  var SHELL_VERSION = 'v37';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);

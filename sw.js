@@ -49,7 +49,7 @@
    CACHE naik ke v35.
    v36: accept share_target += application/octet-stream (ZIP dari
    WhatsApp/file manager Android sering ber-MIME itu); CACHE naik v36. */
-var CACHE = 'pintaru-pwa-v36';
+var CACHE = 'pintaru-pwa-v37';
 var ASSETS = [
   './',
   './index.html',
