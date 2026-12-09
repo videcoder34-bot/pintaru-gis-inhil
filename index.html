@@ -254,10 +254,11 @@
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA/exec"
   title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write; web-share"></iframe>
 <script>
-  // Versi shell ini (v35, 2026-12-09): share target + file handler +
-  // allow web-share untuk tombol Bagikan hasil di aplikasi. v34: iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v36, 2026-12-09): relay Bagikan hasil dari aplikasi
+  // (web-share di top-level shell) + accept share_target octet-stream.
+  // v35: share target + file handler + allow web-share. v34: iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v35';
+  var SHELL_VERSION = 'v36';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -368,6 +369,7 @@
     }
     if (e.data.type === 'pintaru-share-siap') { kirimShareKeAplikasi_(); return; }
     if (e.data.type === 'pintaru-share-diterima') { shareDiterimaAplikasi_(); return; }
+    if (e.data.type === 'pintaru-bagikan-hasil') { bagikanHasilDariAplikasi_(e.data); return; }
     if (e.data.type !== 'pintaru-pwa-install-minta') return;
     if (!installPrompt) return;
     var p = installPrompt;
@@ -436,6 +438,42 @@
     shareIDBHapusSemua_();
     bersihkanQueryShare_();
   }
+  // [bagikan-hasil-awal] Relay Bagikan hasil (shell v36): aplikasi di
+  // iframe bersarang Apps Script tidak menerima izin web-share dari allow
+  // iframe shell, jadi file hasil ekspor dikirim aplikasi ke shell dan
+  // navigator.share dipanggil di top-level ini. Status dibalas ke aplikasi.
+  function balasBagikanHasil_(ok, message, batal) {
+    try {
+      frame.contentWindow.postMessage({
+        type: 'pintaru-bagikan-hasil-status',
+        ok: !!ok,
+        batal: !!batal,
+        message: String(message || '')
+      }, '*');
+    } catch (e) { /* abaikan */ }
+  }
+  function bagikanHasilDariAplikasi_(data) {
+    var name = String((data && data.name) || '');
+    var type = String((data && data.fileType) || 'application/octet-stream');
+    var buffer = data && data.buffer;
+    if (!name || !(buffer instanceof ArrayBuffer) || !buffer.byteLength) {
+      balasBagikanHasil_(false, 'File hasil tidak valid untuk dibagikan.');
+      return;
+    }
+    var file = null;
+    try { file = new File([buffer], name, { type: type }); } catch (e) { file = null; }
+    if (!file || !navigator.canShare || !navigator.share || !navigator.canShare({ files: [file] })) {
+      balasBagikanHasil_(false, 'Perangkat atau browser ini tidak mendukung membagikan file.');
+      return;
+    }
+    navigator.share({ files: [file], title: String((data && data.title) || name) }).then(function () {
+      balasBagikanHasil_(true, 'Hasil dibagikan.');
+    }).catch(function (err) {
+      if (err && err.name === 'AbortError') balasBagikanHasil_(false, 'Bagikan dibatalkan.', true);
+      else balasBagikanHasil_(false, 'Gagal membagikan hasil: ' + String((err && err.message) || err));
+    });
+  }
+  // [bagikan-hasil-akhir]
   (function () {
     var shareParam = null;
     try { shareParam = new URL(location.href).searchParams.get('share'); } catch (e) { /* abaikan */ }

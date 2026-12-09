@@ -20,7 +20,35 @@ window.addEventListener('beforeinstallprompt', function (e) {
   sinyalInstall = 'MENYALA — ' + new Date().toString() + ' (platforms: ' + ((e.platforms || []).join(', ') || 'tidak ada') + ')';
   segarkan();
 });
-function tulis(x){document.getElementById('out').textContent=x;}
+var barisShareDiag=[];
+function tulis(x){document.getElementById('out').textContent=x+(barisShareDiag.length?'\n'+barisShareDiag.join('\n'):'');}
+// Diagnosa share (shell v36): versi shell di server, share_target di
+// manifest yang dimuat, cache SW yang ada, dukungan Web Share file.
+function muatInfoShareDiag(){
+  var janjiManifest=fetch('./manifest.webmanifest',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;});
+  var janjiIndex=fetch('./index.html',{cache:'no-store'}).then(function(r){return r.text();}).catch(function(){return '';});
+  var janjiCache=('caches' in window)?caches.keys().catch(function(){return [];}):Promise.resolve([]);
+  Promise.all([janjiManifest,janjiIndex,janjiCache]).then(function(hasil){
+    var manifest=hasil[0], teksIndex=hasil[1]||'', kunciCache=hasil[2]||[];
+    var mv=teksIndex.match(/SHELL_VERSION\s*=\s*'v(\d+)'/);
+    barisShareDiag.push('Versi shell di server (index.html): '+(mv?('v'+mv[1]):'tidak ketemu'));
+    if(manifest&&manifest.share_target){
+      var st=manifest.share_target;
+      var accept=[];
+      try{accept=(st.params.files[0].accept)||[];}catch(e){}
+      barisShareDiag.push('Manifest share_target: ADA (action '+st.action+', accept: '+accept.join(', ')+')');
+    }else{
+      barisShareDiag.push('Manifest share_target: TIDAK ADA');
+    }
+    barisShareDiag.push('Manifest file_handlers: '+((manifest&&manifest.file_handlers)?'ADA':'TIDAK ADA'));
+    var cachePwa=kunciCache.filter(function(k){return k.indexOf('pintaru-pwa-')===0;});
+    barisShareDiag.push('Cache SW PWA aktif: '+(cachePwa.length?cachePwa.join(', '):'TIDAK ADA'));
+    var bisaShare=false;
+    try{bisaShare=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['x'],'tes.txt',{type:'text/plain'})]}));}catch(e){}
+    barisShareDiag.push('Web Share file di browser ini: '+(bisaShare?'BISA':'TIDAK BISA'));
+    segarkan();
+  }).catch(function(){});
+}
 function info(w){return w?('ada — '+w.scriptURL+' ('+w.state+')'):'tidak ada';}
 function segarkan(){
   var baris=[];
@@ -92,6 +120,7 @@ document.getElementById('cek').addEventListener('click',function(){
   }).catch(function(){}).then(function(){setTimeout(segarkan,3000);});
 });
 document.getElementById('muat').addEventListener('click',function(){location.reload();});
+muatInfoShareDiag();
 segarkan();
 setTimeout(segarkan,5000);
 </script>
