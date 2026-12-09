@@ -252,11 +252,12 @@
      yang didukung. Konsekuensi: tiap deployment BARU, src iframe ini harus
      diganti ke /exec baru + unggah ulang index.html ke repo (lihat README). -->
 <iframe id="pintaru-frame" src="https://script.google.com/macros/s/AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA/exec"
-  title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write"></iframe>
+  title="PINTARU GIS" allow="geolocation; camera; microphone; clipboard-read; clipboard-write; web-share"></iframe>
 <script>
-  // Versi shell ini (v34, 2026-12-09): iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
+  // Versi shell ini (v35, 2026-12-09): share target + file handler +
+  // allow web-share untuk tombol Bagikan hasil di aplikasi. v34: iframe pindah ke deployment baru AKfycbzO4xeiHaZa-oaQ2gJALkyhc0_IkI8BEmZiGMZHwhDyktcKq0vnNHblf827oSECd9xWRA: dipakai cek mandiri di bawah — shell
   // membandingkan angkanya dengan versi sw.js di server.
-  var SHELL_VERSION = 'v34';
+  var SHELL_VERSION = 'v35';
   // Apakah halaman ini sudah dikuasai worker saat dimuat (dicatat di awal,
   // sebelum worker baru sempat mengambil alih).
   var punyaControllerAwal = !!('serviceWorker' in navigator && navigator.serviceWorker.controller);
@@ -300,6 +301,7 @@
     // Bila prompt install sudah ditangkap sebelum iframe termuat, kabari
     // aplikasi sekarang (jembatan butir 2 — tombol Install di Pengaturan).
     kirimInstallTersedia();
+    kirimShareKeAplikasi_();
     // Tanya tema aplikasi saat ini (shell v19): aplikasi menjawab dengan
     // {type:'pintaru-tema', mode:'gelap'|'terang'} bila sudah mendukungnya.
     try { frame.contentWindow.postMessage({ type: 'pintaru-tema-tanya' }, '*'); } catch (e) { /* abaikan */ }
@@ -364,6 +366,8 @@
       document.documentElement.classList.toggle('pintaru-gelap', mode === 'gelap');
       return;
     }
+    if (e.data.type === 'pintaru-share-siap') { kirimShareKeAplikasi_(); return; }
+    if (e.data.type === 'pintaru-share-diterima') { shareDiterimaAplikasi_(); return; }
     if (e.data.type !== 'pintaru-pwa-install-minta') return;
     if (!installPrompt) return;
     var p = installPrompt;
@@ -371,6 +375,102 @@
     p.prompt();
     p.userChoice.then(function (r) { kirimInstallHasil(r.outcome); }).catch(function () { /* abaikan */ });
   });
+  // --- Share target + file handler (shell v35, 2026-12-09): file yang
+  // dibagikan dari aplikasi lain (mis. WhatsApp) diterima service worker
+  // di POST ./share-target, disimpan ke IndexedDB 'pintaru-share', lalu
+  // halaman ini dibuka dengan ?share=1. Di sini file dibaca dan diteruskan
+  // ke aplikasi lewat postMessage; file dari file handler (launchQueue,
+  // "Buka dengan PINTARU GIS") diteruskan dengan protokol yang sama:
+  //   shell -> aplikasi: {type:'pintaru-share-files', files:[{name,type,buffer}]}
+  //   aplikasi -> shell: {type:'pintaru-share-siap'} (listener terpasang;
+  //     shell mengirim ulang file tertunda)
+  //   aplikasi -> shell: {type:'pintaru-share-diterima'} (shell menghapus
+  //     IndexedDB + membersihkan ?share dari URL)
+  // Aplikasi lama yang belum mengenal pesan ini mengabaikannya; file tetap
+  // di IndexedDB dan dikirim lagi pada pembukaan berikutnya dengan ?share=1
+  // atau saat aplikasi baru mengirim 'pintaru-share-siap'. ---
+  var shareFilesTertunda_ = null;
+  function shareIDBBuka_() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open('pintaru-share', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('files', { keyPath: 'id' }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  function shareIDBBacaSemua_() {
+    return shareIDBBuka_().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction('files', 'readonly').objectStore('files').getAll();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function shareIDBHapusSemua_() {
+    return shareIDBBuka_().then(function (db) {
+      return new Promise(function (resolve) {
+        var req = db.transaction('files', 'readwrite').objectStore('files').clear();
+        req.onsuccess = function () { resolve(); };
+        req.onerror = function () { resolve(); };
+      });
+    }).catch(function () { /* abaikan */ });
+  }
+  function kirimShareKeAplikasi_() {
+    if (!shareFilesTertunda_ || !shareFilesTertunda_.length) return;
+    try {
+      frame.contentWindow.postMessage({ type: 'pintaru-share-files', files: shareFilesTertunda_ }, '*');
+    } catch (e) { /* abaikan */ }
+  }
+  function bersihkanQueryShare_() {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.has('share')) {
+        u.searchParams.delete('share');
+        history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+      }
+    } catch (e) { /* abaikan */ }
+  }
+  function shareDiterimaAplikasi_() {
+    shareFilesTertunda_ = null;
+    shareIDBHapusSemua_();
+    bersihkanQueryShare_();
+  }
+  (function () {
+    var shareParam = null;
+    try { shareParam = new URL(location.href).searchParams.get('share'); } catch (e) { /* abaikan */ }
+    if (shareParam === '1') {
+      shareIDBBacaSemua_().then(function (records) {
+        if (records && records.length) {
+          shareFilesTertunda_ = records.map(function (r) {
+            return { name: r.name, type: r.type, buffer: r.buffer };
+          });
+          if (frameLoaded) kirimShareKeAplikasi_();
+        } else {
+          bersihkanQueryShare_();
+        }
+      }).catch(function () { bersihkanQueryShare_(); });
+    } else if (shareParam) {
+      bersihkanQueryShare_();
+    }
+    // File handler: file .zip/.geojson/.json/.kml dibuka dengan PWA ini.
+    if ('launchQueue' in window && window.launchQueue && window.launchQueue.setConsumer) {
+      window.launchQueue.setConsumer(function (launchParams) {
+        var handles = (launchParams && launchParams.files) || [];
+        if (!handles.length) return;
+        Promise.all(handles.map(function (h) {
+          return h.getFile().then(function (f) {
+            return f.arrayBuffer().then(function (buffer) {
+              return { name: f.name, type: f.type, buffer: buffer };
+            });
+          });
+        })).then(function (files) {
+          shareFilesTertunda_ = (shareFilesTertunda_ || []).concat(files);
+          if (frameLoaded) kirimShareKeAplikasi_();
+        }).catch(function () { /* abaikan */ });
+      });
+    }
+  })();
   // --- Pendaftaran worker + cek versi mandiri (shell v33, 2026-12-03):
   // PWA yang sudah terpasang kadang tidak pernah memperbarui diri — worker
   // baru menunggu di belakang worker lama sementara aplikasi jarang ditutup

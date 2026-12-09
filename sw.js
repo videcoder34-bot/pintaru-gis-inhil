@@ -43,8 +43,11 @@
    CACHE naik ke v31.
    Navigasi memakai network-first — PWA yang terpasang selalu mencoba
    mengambil shell terbaru dari jaringan (lalu menyimpannya ke cache); bila
-   offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun. */
-var CACHE = 'pintaru-pwa-v34';
+   offline, halaman disajikan dari cache. Tanpa banner/pemberitahuan apa pun.
+   v35: share target (POST ./share-target -> IndexedDB -> redirect
+   ./?share=1) untuk bagikan file SHP/GeoJSON/KML dari aplikasi lain;
+   CACHE naik ke v35. */
+var CACHE = 'pintaru-pwa-v35';
 var ASSETS = [
   './',
   './index.html',
@@ -72,7 +75,58 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+// --- Share target (shell v35, 2026-12-09): POST multipart dari menu
+// Bagikan Android ke ./share-target. File disimpan ke IndexedDB
+// 'pintaru-share' (store 'files') lalu redirect 303 ke ./?share=1;
+// halaman shell membaca IndexedDB dan meneruskan file ke aplikasi.
+// IndexedDB gagal -> redirect ./?share=gagal (aplikasi tetap terbuka).
+function shareSimpanKeIDB_(files) {
+  return new Promise(function (resolve, reject) {
+    var req = indexedDB.open('pintaru-share', 1);
+    req.onupgradeneeded = function () { req.result.createObjectStore('files', { keyPath: 'id' }); };
+    req.onsuccess = function () {
+      var db = req.result;
+      var tx = db.transaction('files', 'readwrite');
+      var store = tx.objectStore('files');
+      files.forEach(function (f, i) {
+        store.put({
+          id: Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 8),
+          name: f.name, type: f.type, buffer: f.buffer, at: Date.now()
+        });
+      });
+      tx.oncomplete = function () { resolve(); };
+      tx.onerror = function () { reject(tx.error); };
+    };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+function shareTargetTangani_(request) {
+  return request.formData().then(function (formData) {
+    var mentah = formData.getAll('files').filter(function (f) {
+      return f && typeof f.arrayBuffer === 'function' && f.name;
+    });
+    return Promise.all(mentah.map(function (f) {
+      return f.arrayBuffer().then(function (buffer) {
+        return { name: f.name, type: f.type || '', buffer: buffer };
+      });
+    }));
+  }).then(function (files) {
+    return shareSimpanKeIDB_(files);
+  }).then(function () {
+    return Response.redirect(new URL('./?share=1', self.location.href).href, 303);
+  }).catch(function () {
+    return Response.redirect(new URL('./?share=gagal', self.location.href).href, 303);
+  });
+}
+
 self.addEventListener('fetch', function (event) {
+  if (event.request.method === 'POST') {
+    var urlPost = new URL(event.request.url);
+    if (urlPost.origin === self.location.origin && /\/share-target$/.test(urlPost.pathname)) {
+      event.respondWith(shareTargetTangani_(event.request));
+    }
+    return;
+  }
   if (event.request.method !== 'GET') return;
   var url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return; // lintas origin: teruskan ke jaringan
