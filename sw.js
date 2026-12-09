@@ -49,7 +49,8 @@
    CACHE naik ke v35.
    v36: accept share_target += application/octet-stream (ZIP dari
    WhatsApp/file manager Android sering ber-MIME itu); CACHE naik v36. */
-var CACHE = 'pintaru-pwa-v37';
+/* v38: manifest background_color #5140ef, garis putih splash hilang; CACHE naik v38. */
+var CACHE = 'pintaru-pwa-v38';
 var ASSETS = [
   './',
   './index.html',
